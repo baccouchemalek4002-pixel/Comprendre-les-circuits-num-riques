@@ -614,7 +614,7 @@
         if (b === 1) activeQNames.push(`Q${qIndex}`);
       });
 
-      document.getElementById('td-badge').textContent = 'TD3 • Exercice 4';
+      document.getElementById('td-badge').textContent = 'TD3 • Exercice 4, question 3';
       document.getElementById('method-title').textContent = `Compteur asynchrone Modulo ${N} (RAZ)`;
       document.getElementById('whiteboard-title').textContent = `Architecture & Cycle du Compteur Modulo ${N}`;
 
@@ -625,13 +625,16 @@
             <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Configurateur du Compteur</span>
             <p class="text-xs text-slate-400 mt-1">Choisis le modulo <strong class="text-white">N</strong> souhaité (états valides : <span class="font-mono text-emerald-400">0 à ${N - 1}</span>) :</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <label class="text-xs font-semibold text-slate-300">Modulo N =</label>
             <select onchange="setCounterModulo(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono font-bold text-sm focus:outline-none focus:border-indigo-500">
-              ${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(v => `<option value="${v}" ${v === N ? 'selected' : ''}>${v} ${v === 6 ? '(Exemple cours)' : v === 10 ? '(Décade BCD)' : ''}</option>`).join('')}
+              ${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(v => `<option value="${v}" ${v === N ? 'selected' : ''}>${v} ${v === 5 ? '(TD3 ex. 4)' : v === 6 ? '(Exemple cours)' : v === 10 ? '(Décade BCD)' : ''}</option>`).join('')}
             </select>
             <button onclick="setCounterModulo(6)" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold">
               Exemple Cours (N=6)
+            </button>
+            <button onclick="setCounterModulo(5)" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">
+              TD3 ex. 4 q. 3 (N=5)
             </button>
           </div>
         </div>
@@ -806,6 +809,7 @@
               ${nandSvg}
             </svg>
           </div>
+          <p class="text-center text-xs text-slate-400">Sur le schéma, Q<sub>0</sub> (poids faible) est à gauche car elle reçoit H. Le nombre, lui, s'écrit poids fort à gauche : Q<sub>${nBits - 1}</sub>…Q<sub>0</sub>.${N === 5 ? ' Dans le TD : Q<sub>A</sub> = Q<sub>0</sub>, Q<sub>B</sub> = Q<sub>1</sub>, Q<sub>C</sub> = Q<sub>2</sub>.' : ''}</p>
 
           ${simControls}
         </div>
@@ -1302,7 +1306,7 @@ const BCONV=[['D','JK','J = D, K = D̄','Q⁺ = D ; Q⁺ = J·Q̄ + K̄·Q donc 
 function setBas(i){X.bas.p=i;state.currentStep=0;state.revealedStep=-1;renderAll();}
 function renderBas(){
   const [src,tgt,eq,why]=BCONV[X.bas.p];
-  hd('TD3 • Exercice 2',`Fabriquer une bascule ${src} à partir d'une bascule ${tgt}`,'Équations caractéristiques');
+  hd('TD3 • Exercice 2, question 3',`Fabriquer une bascule ${src} à partir d'une bascule ${tgt}`,'Équations caractéristiques');
   document.getElementById('zone-config').innerHTML=`<div class="flex flex-wrap gap-2"><span class="text-xs text-slate-400 self-center">Je veux une bascule … à partir d'une … :</span>${BCONV.map((c,i)=>`<button onclick="setBas(${i})" class="px-3 py-1.5 rounded-lg border text-xs ${X.bas.p===i?'bg-indigo-600 text-white border-indigo-400':'bg-slate-800 text-slate-300 border-slate-700'}">${c[0]} avec ${c[1]}</button>`).join('')}</div>`;
   renderStepsList([
    {title:'Équation de la bascule voulue',desc:'<b>Quoi ?</b> Écrire Q⁺ de la bascule à fabriquer. <b>Comment ?</b> D : Q⁺=D ; T : Q⁺=T⊕Q ; JK : Q⁺=J·Q̄+K̄·Q ; RS : Q⁺=S+R̄·Q avec S·R=0. <b>Pourquoi ?</b> L\'équation décrit entièrement le comportement.',resultNote:`bascule ${src} : ${{D:'Q⁺ = D',T:'Q⁺ = T⊕Q',JK:'Q⁺ = J·Q̄ + K̄·Q'}[src]}`},
@@ -1533,9 +1537,12 @@ Object.assign(X, {
   c2: { A: 2, B: 1 },
   dx: { e: [1, 0, 1], P: 1 },
   rs: { mode: 'NOR', R: 0, S: 0, H: 0, D: 0, E: 0, Q: 0, Qb: 1, last: -1, lastMode: '', warn: '', hist: [] },
-  as: { n: 3, type: 'D', edge: 'rising', link: 'Qb' },
+  as: { n: 3, type: 'D', edge: 'rising', link: 'Qb', nm: '0' },
 });
-Object.assign(state.chrono, { T: [1, 1, 0, 1, 1, 0], PRE: [1, 1, 1, 1, 1, 1] });
+Object.assign(state.chrono, { T: [1, 1, 0, 1, 1, 0], PRE: [0, 0, 0, 0, 0, 0], CLEAR: [0, 0, 0, 0, 1, 0], high: true }); // high : Set et Clear actifs à 1, comme dans le TD3 ex. 1
+// Forçage : niveau actif, noms affichés (texte et LaTeX)
+const chF = () => state.chrono.high ? { a: 1, C: 'Clear', P: 'Set', tC: 'Clear', tP: 'Set' } : { a: 0, C: 'CLEAR̄', P: 'PRESET̄', tC: '\\overline{CLEAR}', tP: '\\overline{PRESET}' };
+function chPol(h) { const c = state.chrono; if (c.high !== h) { c.high = h; c.CLEAR = c.CLEAR.map(v => 1 - v); c.PRE = c.PRE.map(v => 1 - v); } reset0(); renderAll(); }
 X.sh = Object.assign({ w: 8, bits: [0, 0, 0, 1, 0, 1, 1, 0], mode: 'R', sin: 0, par: [1, 0, 1, 1, 0, 0, 1, 0] }, {});
 const XS = { kmap: 6, f5: 6, cmp2: 5, decx: 5, rsint: 6, async: 6, chrono: 9, mealy: 6 };
 XT.shift = 7;
@@ -1562,7 +1569,7 @@ const NAV = [
   ['Repères', [['ref', '📚 Index TD & rappels']]],
   ['Ch. 2 · Algèbre de Boole', [['kmap', 'Karnaugh & formes canoniques']]],
   ['Ch. 2 · Circuits combinatoires', [['addsub', 'Additionneur-soustracteur'], ['cmp2', 'Comparateur 1 et 2 bits'], ['cmp', 'Comparateur 7485 & 7 seg.'], ['mx', 'Analyser un MUX'], ['mux', 'MUX avec 1 variable en moins'], ['f5', 'Une fonction, 5 réalisations'], ['dec', 'Décodeur → F = Σ'], ['decx', 'Analyser un décodeur / démux'], ['enc', 'Encodeurs'], ['trc', 'Transcodeur excédent 3 → BCD']]],
-  ['Ch. 3 · Systèmes séquentiels', [['rsint', 'Bascules : ce qui se passe dedans'], ['chrono', 'Chronogramme d\'une bascule'], ['bas', 'Transformer une bascule'], ['shift', 'Registres'], ['async', 'Compteur asynchrone'], ['counter', 'Compteur modulo N'], ['sy', 'Analyse synchrone'], ['mealy', 'Séquenceur de Mealy']]],
+  ['Ch. 3 · Systèmes séquentiels', [['rsint', 'Bascules : ce qui se passe dedans'], ['chrono', 'Chronogramme d\'une bascule'], ['ex1', 'Chronogramme du TD3 ex. 1'], ['bas', 'Transformer une bascule'], ['shift', 'Registres'], ['async', 'Compteur asynchrone'], ['counter', 'Compteur modulo N'], ['sy', 'Analyse synchrone'], ['mealy', 'Séquenceur de Mealy']]],
 ];
 window.addEventListener('DOMContentLoaded', () => {
   const nav = document.getElementById('mainNav');
@@ -1590,8 +1597,8 @@ renderRef = function () {
     ['TD2', '1', 'Tables de vérité, formes canoniques', 'kmap'], ['TD2', '2', 'Simplifier (algèbre puis Karnaugh)', 'kmap'], ['TD2', '3', 'Forme minimale et portes NAND, 74LS00', 'kmap'], ['TD2', '4', 'Karnaugh par les 1 et par les 0', 'kmap'],
     ['TD2', '5', 'Additionneur-soustracteur', 'addsub'], ['TD2', '6', 'Comparateur 1 et 2 bits', 'cmp2'], ['TD2', '7', 'Montage de multiplexeurs', 'mx'], ['TD2', '8', 'Analyser un circuit de décodage', 'decx'],
     ['TD2', '9', 'Transcodeur excédent 3 → BCD', 'trc'], ['TD2', '9 / 11', 'Décodeur → F = Σ', 'dec'], ['TD2', '9 / 11', 'MUX avec 1 variable en moins', 'mux'], ['TD2', '10', 'Comparateurs 7485 & 7 segments', 'cmp'],
-    ['TD2', '11', 'Une fonction, 5 réalisations', 'f5'], ['TD3', '1', 'Chronogrammes de bascules', 'chrono'], ['TD3', '1 / 2', 'Comprendre RS, RSH, D', 'rsint'], ['TD3', '2', 'Transformer une bascule', 'bas'],
-    ['TD3', '2', 'Registres (8 bits, anneau)', 'shift'], ['TD3', '3 / 4', 'Compteurs asynchrones', 'async'], ['TD3', '3', 'Montage synchrone (Johnson)', 'sy'], ['TD3', '4', 'Compteur modulo N (RAZ)', 'counter'], ['TD3', '5', 'Séquenceur « 1100 »', 'mealy', '1100']];
+    ['TD2', '11', 'Une fonction, 5 réalisations', 'f5'], ['TD3', '1', 'Chronogramme de l\'énoncé (QA à QD)', 'ex1'], ['TD3', '2 (q. 1 et 2)', 'Chronogramme libre d\'une bascule', 'chrono'], ['TD3', '2', 'Transformer une bascule', 'bas'],
+    ['TD3', '2', 'Registre à décalage 8 bits', 'shift', 'sh'], ['TD3', '2 (q. 7)', 'Registre en anneau', 'shift', 'ring'], ['TD3', '3 (q. 1)', 'Compteur asynchrone, horloge sur Q̄', 'async', 'q1'], ['TD3', '3 (q. 2)', 'Même montage, horloge sur Q', 'async', 'q2'], ['TD3', '4 (q. 2)', 'Deux bascules JK', 'async', 'jk'], ['TD3', '3 (q. 3)', 'Montage synchrone (Johnson)', 'sy'], ['TD3', '4 (q. 3)', 'Compteur avec NAND et RAZ', 'counter', 'mod5'], ['TD3', '5', 'Séquenceur « 1100 »', 'mealy', '1100']];
   document.getElementById('zone-config').innerHTML = `<div class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-2">Accès rapide par exercice de TD</div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${rows.map(r => `<button onclick="openTD('${r[3]}','${r[4] || ''}')" class="text-left px-3 py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs text-indigo-200"><b>${r[0]} · exercice ${r[1]}</b> · ${r[2]}</button>`).join('')}</div>`;
   renderStepsList([{ title: 'Comment utiliser ce site', desc: '<b>1.</b> Choisis un exercice en haut ou un outil dans la barre. <b>2.</b> Modifie les données si tu veux (tout est cliquable). <b>3.</b> Avance avec « Étape suivante » : chaque étape dit <b>quoi</b> faire, <b>comment</b> et <b>pourquoi</b>. <b>4.</b> Active le <b>Mode Test</b> pour deviner le résultat avant de le voir.' }]);
@@ -1608,7 +1615,11 @@ renderRef = function () {
 openTD = function (tab, cfg) {
   if (cfg === 'add653') Object.assign(X.add, { A: 6, B: 3, M: 1 });
   if (cfg === '1100') { state.mealy.sequence = '1100'; state.mealy.overlap = false; }
+  if (cfg === 'mod5') state.counter.modulo = 5;
   switchTab(tab);
+  if (cfg === 'sh') shPreset('td');
+  if (cfg === 'ring') shPreset('ring');
+  if (tab === 'async' && cfg) asPreset(cfg);
 };
 
 /* =====================================================================
@@ -1819,7 +1830,7 @@ function renderRs() {
 }
 function _rsDraw() {
   const s = X.rs, m = s.mode;
-  hd('TD3 • Exercices 1 et 2', 'Les bascules vues de l\'intérieur', 'Schéma interne (vert = 1, gris = 0, orange = indéterminé)');
+  hd('Rappel de cours', 'Les bascules vues de l\'intérieur', 'Schéma interne (vert = 1, gris = 0, orange = indéterminé)');
   const inBtns = m === 'NOR' ? ['R', 'S'] : m === 'NAND' ? ['R', 'S'] : m === 'RSH' ? ['H', 'R', 'S'] : ['E', 'D'];
   const nameOf = k => m === 'NAND' ? (k === 'R' ? 'R̄' : 'S̄') : k;
   document.getElementById('zone-config').innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-400">Bascule :</span>${btn(m === 'NOR', `rsMode('NOR')`, 'RS (NOR)')}${btn(m === 'NAND', `rsMode('NAND')`, 'RS (NAND)')}${btn(m === 'RSH', `rsMode('RSH')`, 'RSH')}${btn(m === 'D', `rsMode('D')`, 'D à verrou')}
@@ -1899,34 +1910,35 @@ function _rsDraw() {
    bascules D, D à verrou, JK, T ; entrées CLEAR et PRESET)
    ===================================================================== */
 function chTog(sig, p) { state.chrono[sig][p] ^= 1; state.revealedStep = -1; renderAll(); }
-function chPreset() { Object.assign(state.chrono, { D: [0, 1, 1, 0, 1, 0], J: [1, 0, 1, 1, 0, 1], K: [0, 1, 1, 0, 0, 1], T: [1, 1, 0, 1, 1, 0], CLEAR: [1, 1, 1, 1, 0, 1], PRE: [1, 1, 1, 1, 1, 1] }); reset0(); renderAll(); }
+function chPreset() { Object.assign(state.chrono, { D: [0, 1, 1, 0, 1, 0], J: [1, 0, 1, 1, 0, 1], K: [0, 1, 1, 0, 0, 1], T: [1, 1, 0, 1, 1, 0], CLEAR: [0, 0, 0, 0, 1, 0], PRE: [0, 0, 0, 0, 0, 0], high: true }); reset0(); renderAll(); }
 renderChronoSolver = function () {
-  const c = state.chrono, P = c.periods, ty = c.ffType, rising = c.edge === 'rising';
+  const c = state.chrono, P = c.periods, ty = c.ffType, rising = c.edge === 'rising', F = chF(), cOn = p => c.CLEAR[p] === F.a, pOn = p => c.PRE[p] === F.a;
   const tyName = { D: 'D à front', DL: 'D à verrou (niveau haut)', JK: 'JK', T: 'T' }[ty];
   const isLatch = ty === 'DL';
-  hd('TD3 • Exercice 1', `Chronogramme : bascule ${tyName}${isLatch ? '' : rising ? ', front montant ↑' : ', front descendant ↓'}`, 'Tracé pas à pas');
+  hd('TD3 • Exercices 1 et 2', `Chronogramme : bascule ${tyName}${isLatch ? '' : rising ? ', front montant ↑' : ', front descendant ↓'}`, 'Tracé pas à pas');
   const ins = ty === 'JK' ? ['J', 'K'] : ty === 'T' ? ['T'] : ['D'];
   const row = (sig, label, col) => `<tr><td class="pr-3 py-1 font-mono text-xs font-bold ${col}">${label}</td>${[...Array(P).keys()].map(p => `<td class="px-1 py-1"><button onclick="chTog('${sig}',${p})" class="w-8 h-6 rounded font-mono text-xs font-bold ${c[sig][p] ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'}">${c[sig][p]}</button></td>`).join('')}</tr>`;
   const tb = (on, fn, l) => `<button onclick="${fn}" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${on ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-400'}">${l}</button>`;
   document.getElementById('zone-config').innerHTML = `<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4"><div class="space-y-2">
     <div class="flex flex-wrap gap-2">${tb(ty === 'D', "setChronoType('D')", 'D à front')}${tb(ty === 'DL', "setChronoType('DL')", 'D à verrou')}${tb(ty === 'JK', "setChronoType('JK')", 'JK')}${tb(ty === 'T', "setChronoType('T')", 'T')}</div>
     ${isLatch ? '<div class="text-xs text-slate-400">Verrou : sensible au niveau haut de H (pas de front).</div>' : `<div class="flex flex-wrap gap-2">${tb(rising, "setChronoEdge('rising')", 'Front montant ↑ (▷)')}${tb(!rising, "setChronoEdge('falling')", 'Front descendant ↓ (○▷)')}</div>`}
+    <div class="flex flex-wrap gap-2">${tb(c.high, 'chPol(true)', 'Set / Clear actifs à 1 (TD3)')}${tb(!c.high, 'chPol(false)', 'actifs à 0')}</div>
     <button onclick="chPreset()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs">Valeurs d'exemple</button></div>
     <div class="overflow-x-auto bg-slate-950/70 p-2.5 rounded-xl border border-slate-800"><table><tr><th class="pr-3 text-left text-[10px] uppercase text-slate-500">période</th>${[...Array(P).keys()].map(p => `<th class="text-[11px] text-slate-400 font-mono">T${p + 1}</th>`).join('')}</tr>
-    ${ins.map(s => row(s, s, s === 'K' ? 'text-purple-400' : 'text-amber-400')).join('')}${row('CLEAR', 'CLEAR̄', 'text-rose-400')}${row('PRE', 'PRESET̄', 'text-sky-300')}</table></div></div>`;
+    ${ins.map(s => row(s, s, s === 'K' ? 'text-purple-400' : 'text-amber-400')).join('')}${row('CLEAR', F.C, 'text-rose-400')}${row('PRE', F.P, 'text-sky-300')}</table></div></div>`;
   // Simulation par quarts de période : H = 0,1,1,0 → front montant au 1er quart, descendant au 3e
   const NQ = 4 * P, Hq = [...Array(NQ).keys()].map(q => (q % 4 === 1 || q % 4 === 2) ? 1 : 0);
   // null = indéterminé (après relâchement simultané de CLEAR et PRESET)
   const Qq = [], Qbq = [], expl = [], inv = v => v === null ? null : 1 - v; let Q = 0, both = false;
   for (let q = 0; q < NQ; q++) {
-    const p = q >> 2, r = q & 3, clr = !c.CLEAR[p], pre = !c.PRE[p];
+    const p = q >> 2, r = q & 3, clr = cOn(p), pre = pOn(p);
     let lost = false;
     if (clr && pre) {
       Q = 1; both = true;
-      if (r === 0) expl[p] = `Période T${p + 1} : CLEAR̄ = PRESET̄ = 0 → <b>combinaison interdite</b>. Sur une 7474, Q = Q̄ = 1 : les sorties ne sont plus complémentaires.`;
+      if (r === 0) expl[p] = `Période T${p + 1} : ${F.C} = ${F.P} = ${F.a} → <b>combinaison interdite</b>. Comme sur une 7474, Q = Q̄ = 1 : les sorties ne sont plus complémentaires.`;
     } else if (clr || pre) {
       Q = clr ? 0 : 1; both = false;
-      if (r === 0) expl[p] = `Période T${p + 1} : ${clr ? 'CLEAR̄ = 0 → Q forcé à 0' : 'PRESET̄ = 0 → Q forcé à 1'} immédiatement, sans attendre l'horloge ; le front est ignoré.`;
+      if (r === 0) expl[p] = `Période T${p + 1} : ${clr ? F.C + ' = ' + F.a + ' → Q forcé à 0' : F.P + ' = ' + F.a + ' → Q forcé à 1'} immédiatement, sans attendre l'horloge ; le front est ignoré.`;
     } else {
       if (both) { Q = null; both = false; lost = true; }
       if (isLatch) {
@@ -1938,13 +1950,13 @@ renderChronoSolver = function () {
         else { const j = c.J[p], k = c.K[p]; Q = j && k ? inv(Q) : j ? 1 : k ? 0 : Q; e = `Front n°${p + 1} : J = ${j}, K = ${k} → ${j && k ? 'basculement' : j ? 'mise à 1' : k ? 'mise à 0' : 'mémorisation'} : Q passe de ${qs(old)} à ${qs(Q)}.`; }
         expl[p] = (expl[p] || '') + e;
       }
-      if (lost) expl[p] = `CLEAR̄ et PRESET̄ sont relâchés ensemble : Q est indéterminé (?) tant qu'une entrée ne l'impose pas. `;
+      if (lost) expl[p] = `${F.C} et ${F.P} sont relâchés ensemble : Q est indéterminé (?) tant qu'une entrée ne l'impose pas. `;
     }
     Qq[q] = Q; Qbq[q] = both ? 1 : inv(Q);
   }
   const steps = [
     { title: isLatch ? 'Repérer les niveaux hauts de H' : `Repérer les fronts ${rising ? 'montants' : 'descendants'}`, desc: isLatch ? '<b>Quoi ?</b> Repérer quand H = 1. <b>Comment ?</b> Griser ces intervalles. <b>Pourquoi ?</b> Un verrou écoute D pendant tout le niveau haut.' : `<b>Quoi ?</b> Tracer un trait à chaque front actif. <b>Comment ?</b> ${rising ? 'H passe de 0 à 1' : 'H passe de 1 à 0'} ; regarde le symbole : ▷ = front montant, ○▷ = front descendant. <b>Pourquoi ?</b> La sortie ne peut changer qu'à ces instants.`, trap: 'Confondre le symbole : un petit cercle devant le triangle veut dire front descendant.' },
-    { title: 'Appliquer d\'abord le forçage', desc: '<b>Quoi ?</b> Repérer CLEAR̄ = 0 et PRESET̄ = 0. <b>Comment ?</b> Q est forcé tout de suite (0 ou 1), l\'horloge est ignorée. <b>Pourquoi ?</b> Ces entrées sont asynchrones et prioritaires.', resultNote: c.CLEAR.some((v, p) => !v && !c.PRE[p]) ? 'Zones de forçage en couleur. En orange : CLEAR̄ = PRESET̄ = 0, combinaison interdite, à éviter.' : c.CLEAR.includes(0) || c.PRE.includes(0) ? 'Zones de forçage en couleur sur le chronogramme.' : 'Aucun forçage dans cet exemple.', trap: 'Attendre le front pour appliquer CLEAR ou PRESET.' }];
+    { title: 'Appliquer d\'abord le forçage', desc: `<b>Quoi ?</b> Repérer ${F.C} = ${F.a} et ${F.P} = ${F.a}.` + ' <b>Comment ?</b> Q est forcé tout de suite (0 ou 1), l\'horloge est ignorée. <b>Pourquoi ?</b> Ces entrées sont asynchrones et prioritaires.', resultNote: c.CLEAR.some((v, p) => cOn(p) && pOn(p)) ? `Zones de forçage en couleur. En orange : ${F.C} = ${F.P} = ${F.a}, combinaison interdite, à éviter.` : c.CLEAR.includes(F.a) || c.PRE.includes(F.a) ? 'Zones de forçage en couleur sur le chronogramme.' : 'Aucun forçage dans cet exemple.', trap: 'Attendre le front pour appliquer le forçage. Vérifier aussi le niveau actif : sans barre ni petit cercle, l\'entrée agit à 1 ; avec une barre ou un petit cercle, elle agit à 0.' }];
   for (let p = 0; p < P; p++) steps.push({ title: isLatch ? `Période T${p + 1}` : `Front n°${p + 1}`, desc: isLatch ? 'Pendant H = 1, Q suit D ; pendant H = 0, Q garde sa dernière valeur.' : 'Lire les entrées juste avant le front, appliquer la table, garder la valeur jusqu\'au front suivant.', resultNote: expl[p] || `Période T${p + 1} : pas de changement.`, trap: p === 0 ? 'Départ : Q = 0 (on le suppose si l\'énoncé ne dit rien).' : null });
   steps.push({ title: 'Vérifier et tracer Q̄', desc: '<b>Quoi ?</b> Relire tout le chronogramme. <b>Comment ?</b> Entre deux traits, Q est plat ; Q̄ est l\'exact inverse de Q. <b>Pourquoi ?</b> C\'est l\'erreur la plus fréquente : faire bouger Q entre deux fronts.', resultNote: `Q = ${Qq.filter((_, q) => q % 4 === 3).map(qs).join(' ')} (fin de chaque période)` });
   renderStepsList(steps);
@@ -1952,7 +1964,7 @@ renderChronoSolver = function () {
   const st = state.currentStep, hide = state.testMode && state.revealedStep !== st;
   const Wd = 92, left = 78, Wq = Wd / 4, sigs = [['H', Hq, '#38bdf8']];
   ins.forEach(s => sigs.push([s, [...Array(NQ).keys()].map(q => c[s][q >> 2]), s === 'K' ? '#c084fc' : '#fbbf24']));
-  sigs.push(['CLEAR̄', [...Array(NQ).keys()].map(q => c.CLEAR[q >> 2]), '#fb7185'], ['PRESET̄', [...Array(NQ).keys()].map(q => c.PRE[q >> 2]), '#7dd3fc']);
+  sigs.push([F.C, [...Array(NQ).keys()].map(q => c.CLEAR[q >> 2]), '#fb7185'], [F.P, [...Array(NQ).keys()].map(q => c.PRE[q >> 2]), '#7dd3fc']);
   const rowH = 46, svgH = 30 + (sigs.length + 2) * rowH, svgW = left + P * Wd + 20;
   const path = (v, y0, n = v.length) => { let d = `M${left},${v[0] ? y0 : y0 + 22}`; for (let q = 0; q < n; q++) { const y = v[q] ? y0 : y0 + 22; if (q && v[q] !== v[q - 1]) d += ` L${left + q * Wq},${y}`; d += ` L${left + (q + 1) * Wq},${y}`; } return d; };
   // Trace une sortie ; les portions indéterminées sont hachurées d'un rectangle orange avec « ? »
@@ -1967,7 +1979,7 @@ renderChronoSolver = function () {
     return `${out}<path d="${d || 'M0,0'}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
   };
   let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[560px] h-auto">`;
-  if (st >= 1 && !(st === 1 && hide)) for (let p = 0; p < P; p++) if (!c.CLEAR[p] || !c.PRE[p]) svg += `<rect x="${left + p * Wd}" y="20" width="${Wd}" height="${svgH - 30}" fill="${!c.CLEAR[p] && !c.PRE[p] ? '#f59e0b' : !c.CLEAR[p] ? '#f43f5e' : '#38bdf8'}" opacity="${!c.CLEAR[p] && !c.PRE[p] ? 0.28 : 0.13}"/>${!c.CLEAR[p] && !c.PRE[p] ? `<text x="${left + (p + .5) * Wd}" y="${svgH - 14}" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">interdit</text>` : ''}`;
+  if (st >= 1 && !(st === 1 && hide)) for (let p = 0; p < P; p++) if (cOn(p) || pOn(p)) svg += `<rect x="${left + p * Wd}" y="20" width="${Wd}" height="${svgH - 30}" fill="${cOn(p) && pOn(p) ? '#f59e0b' : cOn(p) ? '#f43f5e' : '#38bdf8'}" opacity="${cOn(p) && pOn(p) ? 0.28 : 0.13}"/>${cOn(p) && pOn(p) ? `<text x="${left + (p + .5) * Wd}" y="${svgH - 14}" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">interdit</text>` : ''}`;
   if (!(st === 0 && hide)) for (let p = 0; p < P; p++) {
     if (isLatch) svg += `<rect x="${left + p * Wd + Wq}" y="20" width="${2 * Wq}" height="${svgH - 30}" fill="#38bdf8" opacity="0.08"/>`;
     else { const x = left + p * Wd + (rising ? Wq : 3 * Wq), foc = st === p + 2; svg += `<line x1="${x}" y1="18" x2="${x}" y2="${svgH - 8}" stroke="${foc ? '#10b981' : '#38bdf8'}" stroke-width="${foc ? 2.5 : 1.2}" stroke-dasharray="4 3" opacity="${foc ? 1 : .6}"/><text x="${x}" y="13" fill="${foc ? '#10b981' : '#38bdf8'}" font-size="10" font-family="monospace" text-anchor="middle">${rising ? '↑' : '↓'}${p + 1}</text>`; }
@@ -1985,13 +1997,112 @@ renderChronoSolver = function () {
 };
 
 /* =====================================================================
+   TD3 EXERCICE 1 : chronogramme exact de l'énoncé (4 bascules)
+   Unité de temps : la demi-période de H. Fronts montants en t = 0, 2, … 14 ; descendants en t = 1, 3, … 15.
+   Les instants ont été mesurés sur la figure de l'énoncé.
+   ===================================================================== */
+const E1 = { // [valeur de départ, instants de changement]
+  H: [0, [...Array(16).keys()]],
+  D: [0, [0, 2.51, 6.28, 7.54, 8.93, 9.22, 12, 14.5]],
+  J: [1, [.33, 1.64, 4.09, 5.41, 7.38, 8, 9.32, 10.35, 12.34, 13.67]],
+  K: [0, [1.19, 3.49, 6.03, 6.64, 8.19, 9.48, 11.09, 11.73, 13.05, 14.02]],
+  Clear: [0, [.61, 1.74, 8.44, 9.73]],
+  Set: [0, [4.36, 6.54]],
+};
+const E1B = {
+  A: { ty: 'JK', rise: false, force: true }, B: { ty: 'D', rise: true, force: true },
+  C: { ty: 'JK', rise: true, force: false }, D: { ty: 'D', rise: false, force: false },
+};
+const E1T0 = -1, E1T1 = 15.6;
+X.ex1 = { b: 'A' };
+Object.defineProperty(XS, 'ex1', { get: () => X.ex1.b === 'all' ? 1 : 11 });
+R4.ex1 = 'renderEx1';
+const e1After = (n, t) => E1[n][1].filter(x => x <= t).length % 2 ? 1 - E1[n][0] : E1[n][0];  // valeur à partir de t
+const e1Before = (n, t) => E1[n][1].filter(x => x < t).length % 2 ? 1 - E1[n][0] : E1[n][0];  // valeur juste avant t
+const e1Edges = b => [...Array(8).keys()].map(i => 2 * i + (E1B[b].rise ? 0 : 1));
+function e1Sim(b) { // renvoie les changements de Q : [{t, q, why}], et une explication par front
+  const B = E1B[b], ed = e1Edges(b), ev = [...new Set([...ed, ...(B.force ? [...E1.Clear[1], ...E1.Set[1]] : [])])].sort((x, y) => x - y);
+  let Q = 0; const seq = [{ t: E1T0, q: 0 }], ex = [];
+  ev.forEach(t => {
+    const old = Q, i = ed.indexOf(t);
+    if (B.force && e1After('Clear', t)) { Q = 0; if (i >= 0) ex[i] = 'Clear = 1 : le front est ignoré, Q reste forcé à 0.'; }
+    else if (B.force && e1After('Set', t)) { Q = 1; if (i >= 0) ex[i] = 'Set = 1 : le front est ignoré, Q reste forcé à 1.'; }
+    else if (i >= 0) {
+      if (B.ty === 'D') { const d = e1Before('D', t); Q = d; ex[i] = `juste avant le front, D = ${d} → Q = ${Q}.`; }
+      else { const j = e1Before('J', t), k = e1Before('K', t); Q = j && k ? 1 - Q : j ? 1 : k ? 0 : Q; ex[i] = `juste avant le front, J = ${j} et K = ${k} → ${j && k ? 'basculement' : j ? 'mise à 1' : k ? 'mise à 0' : 'mémorisation'} : Q ${old === Q ? 'reste à ' + Q : 'passe de ' + old + ' à ' + Q}.`; }
+      const near = (B.ty === 'D' ? ['D'] : ['J', 'K']).filter(n => E1[n][1].some(x => x >= t && x - t < .06));
+      if (near.length) ex[i] += ` <i>Attention : ${near.join(' et ')} change sur ce front ou juste après ; c'est la valeur d'avant qui compte.</i>`;
+      if (B.ty === 'D' && E1.D[1].includes(t)) ex[i] += ` <i>Cas limite de l'énoncé : D monte exactement sur ce front. Si ton enseignant considère que D vaut déjà 1, alors Q passe à 1 dès ce front.</i>`;
+    }
+    if (Q !== old) seq.push({ t, q: Q });
+  });
+  // forçages qui agissent entre deux fronts
+  if (B.force) [['Clear', 0], ['Set', 1]].forEach(([n, v]) => E1[n][1].forEach((t, k) => {
+    if (k % 2) return;
+    const i = ed.filter(x => x < t).length - 1, ch = seq.some(x => x.t === t);
+    if (i >= 0) ex[i] += ` Puis ${n} passe à 1 avant le front suivant : Q ${ch ? 'passe tout de suite à' : 'est forcé à'} ${v}${ch ? '' : ' (il y était déjà)'}.`;
+  }));
+  return { seq, ex, ed };
+}
+const e1Q = (seq, t) => seq.filter(x => x.t <= t).pop().q;
+function e1Set(b) { X.ex1.b = b; reset0(); renderAll(); }
+function renderEx1() {
+  const b = X.ex1.b, all = b === 'all', B = E1B[b], st = state.currentStep, hide = state.testMode && state.revealedStep !== st;
+  const nm = x => `Q${x}`, desc = x => `${E1B[x].ty} ${E1B[x].rise ? '↑' : '↓'}${E1B[x].force ? ' + Set/Clear' : ''}`;
+  hd('TD3 • Exercice 1', all ? 'Les quatre sorties (corrigé complet)' : `Sortie ${nm(b)} : bascule ${B.ty}, front ${B.rise ? 'montant ↑' : 'descendant ↓'}`, 'Chronogramme de l\'énoncé');
+  document.getElementById('zone-config').innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-400">Bascule de l'énoncé :</span>${['A', 'B', 'C', 'D'].map(x => btn(b === x, `e1Set('${x}')`, `${nm(x)} : ${desc(x)}`)).join('')}${btn(all, `e1Set('all')`, 'Corrigé complet')}</div>`;
+  const sims = {}; (all ? ['A', 'B', 'C', 'D'] : [b]).forEach(x => sims[x] = e1Sim(x));
+  const fin = x => e1Edges(x).map((t, i, a) => e1Q(sims[x].seq, i < 7 ? a[i + 1] - .001 : E1T1)).join(' ');
+  if (all) renderStepsList([{ title: 'Comparer les quatre sorties', desc: 'Les mêmes entrées donnent quatre tracés différents : seuls changent le type de bascule, le front actif et la présence de Set et Clear. Pour $Q_C$ et $Q_D$, Set et Clear ne sont pas branchés : il faut les ignorer.', trap: 'Appliquer Set et Clear à toutes les sorties : seules $Q_A$ et $Q_B$ ont ces entrées.' }]);
+  else {
+    const S = sims[b], ar = B.rise ? '↑' : '↓';
+    const steps = [
+      { title: `Lire le symbole et repérer les fronts ${B.rise ? 'montants' : 'descendants'}`, desc: `${B.rise ? 'Triangle seul sur l\'entrée H' : 'Petit cercle devant le triangle'} : la bascule réagit au front ${B.rise ? 'montant' : 'descendant'}. Tracer un trait à chacun de ces fronts et les numéroter.`, resultNote: `8 fronts ${B.rise ? 'montants' : 'descendants'}, numérotés ${ar}1 à ${ar}8.`, trap: 'L\'énoncé trace un pointillé à chaque front de H, montant ou descendant : un sur deux seulement concerne cette bascule.' },
+      { title: B.force ? 'Appliquer d\'abord Set et Clear' : 'Vérifier les entrées de forçage', desc: B.force ? 'Set et Clear sont dessinées sans barre ni petit cercle : elles agissent à 1. Colorier les zones où elles valent 1. Pendant Clear = 1, $Q=0$ ; pendant Set = 1, $Q=1$.' : 'Ce symbole n\'a ni Set ni Clear : on ignore ces deux lignes du chronogramme.', resultNote: B.force ? 'Deux zones Clear (Q = 0) et une zone Set (Q = 1).' : 'Aucun forçage pour cette bascule.', trap: B.force ? 'Attendre le front pour changer Q : le forçage est immédiat. Quand il s\'arrête, Q garde la valeur forcée jusqu\'au prochain front actif.' : 'Utiliser Set et Clear alors qu\'elles ne sont pas sur le schéma de cette bascule.' }];
+    S.ex.forEach((e, i) => steps.push({ title: `Front ${ar}${i + 1}`, desc: 'Lire les entrées <b>juste avant</b> le front, appliquer la table, puis garder Q jusqu\'au front actif suivant' + (B.force ? ', sauf si Set ou Clear agit entre-temps.' : '.'), resultNote: `Front ${ar}${i + 1} : ${e}`, trap: i === 0 ? 'L\'énoncé dessine Q = 0 au départ : c\'est l\'état initial.' : null }));
+    steps.push({ title: 'Vérifier et tracer la sortie complémentaire', desc: `Relire le tracé : ${nm(b)} ne bouge qu'aux fronts ${ar}${B.force ? ' et au début des zones Set ou Clear' : ''}. La sortie complémentaire est son inverse exact.`, resultNote: `${nm(b)} juste avant chaque front suivant : ${fin(b)}` });
+    renderStepsList(steps);
+  }
+  // Dessin
+  const U = 46, left = 62, rowH = 44, hi = 22, px = t => left + (t - E1T0) * U;
+  const ins = all ? ['H', 'D', 'J', 'K', 'Clear', 'Set'] : ['H', ...(B.ty === 'D' ? ['D'] : ['J', 'K']), ...(B.force ? ['Clear', 'Set'] : [])];
+  const col = { H: '#38bdf8', D: '#fbbf24', J: '#fbbf24', K: '#c084fc', Clear: '#fb7185', Set: '#7dd3fc' };
+  const outs = all ? ['A', 'B', 'C', 'D'] : [b, ...(st === 10 && !hide ? ['bar'] : [])];
+  const nOut = all ? 4 : 2, svgW = px(E1T1) + 12, svgH = 34 + (ins.length + nOut) * rowH;
+  const trace = (v0, ch, y, c, w, t1 = E1T1) => { // ch : instants de changement
+    let v = v0, d = `M${px(E1T0)},${v ? y : y + hi}`;
+    ch.filter(t => t < t1).forEach(t => { d += ` L${px(t)},${v ? y : y + hi}`; v = 1 - v; d += ` L${px(t)},${v ? y : y + hi}`; });
+    return `<path d="${d} L${px(t1)},${v ? y : y + hi}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  };
+  let g = `<svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[560px] h-auto" id="ex1svg">`;
+  if (all || (B.force && st >= 1 && !(st === 1 && hide))) [['Clear', '#f43f5e'], ['Set', '#38bdf8']].forEach(([n, c]) => { for (let k = 0; k < E1[n][1].length; k += 2) g += `<rect x="${px(E1[n][1][k])}" y="20" width="${(E1[n][1][k + 1] - E1[n][1][k]) * U}" height="${(all ? ins.length + 2 : ins.length + nOut) * rowH}" fill="${c}" opacity="0.14"/>`; });
+  if (all) for (let k = 0; k < 16; k++) g += `<line x1="${px(k)}" y1="18" x2="${px(k)}" y2="${svgH - 6}" stroke="#64748b" stroke-dasharray="2 4" opacity=".7"/><text x="${px(k)}" y="13" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">${k % 2 ? '↓' : '↑'}${(k >> 1) + 1}</text>`;
+  else if (!(st === 0 && hide)) e1Edges(b).forEach((t, i) => { const f = st === i + 2; g += `<line x1="${px(t)}" y1="18" x2="${px(t)}" y2="${svgH - 6}" stroke="${f ? '#10b981' : '#38bdf8'}" stroke-width="${f ? 2.5 : 1.2}" stroke-dasharray="4 3" opacity="${f ? 1 : .55}"/><text x="${px(t)}" y="13" fill="${f ? '#10b981' : '#38bdf8'}" font-size="10" font-family="monospace" text-anchor="middle">${B.rise ? '↑' : '↓'}${i + 1}</text>`; });
+  ins.forEach((n, i) => { const y = 28 + i * rowH; g += `<text x="6" y="${y + 16}" fill="${col[n]}" font-size="12" font-family="monospace" font-weight="bold">${n}</text>` + trace(E1[n][0], E1[n][1], y, col[n], 2); });
+  const y0 = 28 + ins.length * rowH;
+  g += `<line x1="4" y1="${y0 - 8}" x2="${svgW - 4}" y2="${y0 - 8}" stroke="#334155"/>`;
+  outs.forEach((o, i) => {
+    const y = y0 + i * rowH, bar = o === 'bar', S = sims[bar ? b : o], ch = S.seq.slice(1).map(x => x.t);
+    g += `<text x="6" y="${y + 16}" fill="${bar ? '#a7f3d0' : '#10b981'}" font-size="13" font-family="monospace" font-weight="bold">${bar ? 'Q̄' + b : 'Q' + o}</text>`;
+    let t1 = E1T1; // on trace jusqu'au front actif suivant
+    if (!all && st < 10) { const k = st - 2 - (hide ? 1 : 0); t1 = st < 1 || (st === 1 && hide) ? null : k < -1 ? S.ed[0] : k + 1 < 8 ? S.ed[k + 1] : E1T1; }
+    g += t1 === null ? `<text x="${left + 8}" y="${y + 16}" fill="#64748b" font-size="11" font-style="italic">tracé à partir de l'étape 2</text>` : trace(bar ? 1 : 0, ch, y, bar ? '#a7f3d0' : '#10b981', bar ? 2 : 3, t1);
+  });
+  g += '</svg>';
+  const sym = x => { const Z = E1B[x], jk = Z.ty === 'JK'; return `<svg viewBox="0 0 190 ${Z.force ? 130 : 100}" style="width:150px;height:auto" class="mx-auto">` + (Z.force ? '<line x1="95" y1="14" x2="95" y2="26" stroke="#7dd3fc" stroke-width="2"/><text x="95" y="10" fill="#7dd3fc" font-size="11" text-anchor="middle" font-family="monospace">Set</text><line x1="95" y1="96" x2="95" y2="108" stroke="#fb7185" stroke-width="2"/><text x="95" y="121" fill="#fb7185" font-size="11" text-anchor="middle" font-family="monospace">Clear</text>' : '')
+    + `<rect x="60" y="26" width="70" height="70" fill="#1e293b" stroke="#6366f1" stroke-width="2"/><g stroke="#94a3b8" stroke-width="2"><line x1="32" y1="40" x2="60" y2="40"/>${jk ? '<line x1="32" y1="82" x2="60" y2="82"/>' : ''}<line x1="130" y1="40" x2="152" y2="40"/><line x1="130" y1="82" x2="152" y2="82"/></g><line x1="32" y1="61" x2="${Z.rise ? 60 : 50}" y2="61" stroke="#38bdf8" stroke-width="2"/>${Z.rise ? '' : '<circle cx="55" cy="61" r="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>'}<path d="M60,53 L72,61 L60,69" fill="none" stroke="#38bdf8" stroke-width="2"/>`
+    + `<g font-size="13" font-family="monospace" font-weight="bold"><text x="26" y="44" fill="#fbbf24" text-anchor="end">${jk ? 'J' : 'D'}</text>${jk ? '<text x="26" y="86" fill="#c084fc" text-anchor="end">K</text>' : ''}<text x="26" y="65" fill="#38bdf8" text-anchor="end">H</text><text x="157" y="44" fill="#10b981">Q${x}</text><text x="157" y="86" fill="#a7f3d0">Q̄${x}</text></g></svg>`; };
+  document.getElementById('whiteboard-content').innerHTML = `${all ? '' : sym(b)}<div class="overflow-x-auto rounded-xl bg-slate-950/90 border border-slate-800 p-3 mt-2">${g}</div>`;
+}
+
+/* =====================================================================
    REGISTRES (refait : 4 ou 8 bits, droite, gauche, anneau, Johnson, chargement parallèle)
    ===================================================================== */
 const SHM = { R: 'Décalage à droite (÷ 2)', L: 'Décalage à gauche (× 2)', O: 'Registre en anneau', J: 'Johnson (anneau avec Q̄)', P: 'Chargement parallèle (tampon)' };
 function shSet(k, v) { const s = X.sh; if (k === 'w') { s.w = +v; s.bits = new Array(s.w).fill(0); s.bits[s.w - 1] = 1; s.par = s.par.slice(0, s.w).concat(new Array(Math.max(0, s.w - s.par.length)).fill(0)).slice(0, s.w); } else if (k === 'mode') s.mode = v; else if (k === 'sin') s.sin = +v; reset0(); renderAll(); }
 function shBit(i) { X.sh.bits[i] ^= 1; reset0(); renderAll(); }
 function shPar(i) { X.sh.par[i] ^= 1; reset0(); renderAll(); }
-function shPreset(p) { const s = X.sh; if (p === 'td') Object.assign(s, { w: 8, bits: [0, 0, 0, 1, 0, 1, 1, 0], mode: 'R', sin: 0 }); if (p === 'ring') Object.assign(s, { w: 4, bits: [0, 0, 0, 1], mode: 'O', sin: 0 }); if (p === 'jn') Object.assign(s, { w: 3, bits: [0, 0, 0], mode: 'J', sin: 0 }); s.par = [...Array(s.w).keys()].map(i => s.par[i] || 0); reset0(); renderAll(); }
+function shPreset(p) { const s = X.sh; if (p === 'td') Object.assign(s, { w: 8, bits: [0, 0, 0, 1, 0, 1, 1, 0], mode: 'R', sin: 0 }); if (p === 'ring') Object.assign(s, { w: 3, bits: [0, 0, 1], mode: 'O', sin: 0 }); if (p === 'jn') Object.assign(s, { w: 3, bits: [0, 0, 0], mode: 'J', sin: 0 }); s.par = [...Array(s.w).keys()].map(i => s.par[i] || 0); reset0(); renderAll(); }
 function shNext(b) {
   const s = X.sh, n = s.w;
   if (s.mode === 'R') return [s.sin, ...b.slice(0, n - 1)];
@@ -2000,21 +2111,26 @@ function shNext(b) {
   if (s.mode === 'J') return [1 - b[n - 1], ...b.slice(0, n - 1)];
   return s.par.slice();
 }
+// Conventions du TD3. Décalage (ex. 2, q. 5) : Q = (Q0…Q7), Q0 poids fort. Anneau (ex. 2, q. 7) : y2 y1 y0, y0 à droite.
+// Johnson (ex. 3, q. 3) : on lit (Q2Q1Q0), Q0 poids faible.
+const shLab = i => X.sh.mode === 'O' ? `y${X.sh.w - 1 - i}` : `Q${i}`;
+const shWord = b => X.sh.mode === 'J' ? b.slice().reverse() : b;
+const shVal = b => bval(shWord(b));
 const bval = b => b.reduce((a, v) => a * 2 + v, 0);
 renderShift = function () {
-  const s = X.sh, n = s.w, st = state.currentStep;
+  const s = X.sh, n = s.w, st = state.currentStep, J = s.mode === 'J', rd = J ? `Q${n - 1} … Q0` : `${shLab(0)} … ${shLab(n - 1)}`;
   const seq = [s.bits.slice()]; for (let i = 0; i < 6; i++) seq.push(shNext(seq[i]));
   const cur = seq[st], prev = seq[Math.max(0, st - 1)];
-  hd('TD3 • Exercice 2', `Registre ${n} bits : ${SHM[s.mode]}`, `Contenu Q0 … Q${n - 1} à chaque front`);
+  hd(J ? 'TD3 • Exercice 3, question 3' : 'TD3 • Exercice 2, questions 4 à 7', `Registre ${n} bits : ${SHM[s.mode]}`, `Contenu ${rd} à chaque front`);
   const o = (k, v, l, on) => `<button onclick="shSet('${k}','${v}')" class="px-3 py-1.5 rounded-lg border text-xs ${on ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">${l}</button>`;
   document.getElementById('zone-config').innerHTML = `<div class="flex flex-col gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-400">Taille :</span>${[3, 4, 8].map(w => o('w', w, w + ' bits', n === w)).join('')}<span class="text-xs text-slate-400 ml-2">Type :</span>${Object.keys(SHM).map(k => o('mode', k, SHM[k], s.mode === k)).join('')}</div>
-   <div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-400">Contenu initial (clique) :</span>${s.bits.map((b, i) => btn(b, `shBit(${i})`, `Q${i}=${b}`)).join('')}${s.mode === 'R' || s.mode === 'L' ? `<span class="text-xs text-slate-400 ml-2">Entrée série E :</span>${o('sin', 0, '0', !s.sin)}${o('sin', 1, '1', s.sin)}` : ''}</div>
+   <div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-400">Contenu initial (clique) :</span>${s.bits.map((b, i) => btn(b, `shBit(${i})`, `${shLab(i)}=${b}`)).join('')}${s.mode === 'R' || s.mode === 'L' ? `<span class="text-xs text-slate-400 ml-2">Entrée série E :</span>${o('sin', 0, '0', !s.sin)}${o('sin', 1, '1', s.sin)}` : ''}</div>
    ${s.mode === 'P' ? `<div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-400">Mot présent sur les entrées E0…E${n - 1} :</span>${s.par.map((b, i) => btn(b, `shPar(${i})`, `E${i}=${b}`)).join('')}</div>` : ''}
-   <div class="flex flex-wrap gap-2"><button onclick="shPreset('td')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 text-xs">TD3 ex. 2 : 00010110 = 22</button><button onclick="shPreset('ring')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 text-xs">Anneau avec un seul 1</button><button onclick="shPreset('jn')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 text-xs">Johnson 3 bits</button></div></div>`;
-  const eqs = { R: `D0 = E, D<sub>i</sub> = Q<sub>i−1</sub>`, L: `D${n - 1} = E, D<sub>i</sub> = Q<sub>i+1</sub>`, O: `D0 = Q${n - 1}, D<sub>i</sub> = Q<sub>i−1</sub>`, J: `D0 = Q̄${n - 1}, D<sub>i</sub> = Q<sub>i−1</sub>`, P: `D<sub>i</sub> = E<sub>i</sub>` }[s.mode];
+   <div class="flex flex-wrap gap-2"><button onclick="shPreset('td')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 text-xs">TD3 ex. 2 q. 5 : 00010110 = 22</button><button onclick="shPreset('ring')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 text-xs">TD3 ex. 2 q. 7 : anneau, y0 = 1</button><button onclick="shPreset('jn')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 text-xs">TD3 ex. 3 q. 3 : Johnson 3 bits</button></div></div>`;
+  const eqs = { R: `D0 = E, D<sub>i</sub> = Q<sub>i−1</sub>`, L: `D${n - 1} = E, D<sub>i</sub> = Q<sub>i+1</sub>`, O: `d${n - 1} = y0, d<sub>i</sub> = y<sub>i+1</sub>`, J: `D0 = Q̄${n - 1}, D<sub>i</sub> = Q<sub>i−1</sub>`, P: `D<sub>i</sub> = E<sub>i</sub>` }[s.mode];
   const why = { R: 'Chaque bit va vers la droite (vers le poids faible) : la valeur est divisée par 2 (division entière), le bit de droite est perdu.', L: 'Chaque bit va vers la gauche (vers le poids fort) : la valeur est multipliée par 2, tant qu\'aucun 1 ne sort.', O: 'Le bit qui sort à droite revient à gauche : rien n\'est perdu, le motif tourne. Avec un seul 1, c\'est un compteur en anneau de ' + n + ' états.', J: 'Le complément du dernier bit revient au début : on obtient un cycle de ' + (2 * n) + ' états (compteur Johnson).', P: 'Tous les bits sont recopiés en même temps : le registre mémorise un mot (registre tampon).' }[s.mode];
-  const steps = [{ title: 'Identifier le registre', desc: `<b>Quoi ?</b> Type d\'entrées/sorties et fonction. <b>Comment ?</b> Suivre les fils : un seul fil d\'entrée = entrée série ; toutes les sorties lisibles = sorties parallèles. Ici : ${eqs}. <b>Pourquoi ?</b> L\'équation de chaque D donne directement l\'état suivant.`, resultNote: `${cur.join('')} = ${bval(cur)} (Q0 à gauche, lu comme poids fort)`, trap: 'Toutes les bascules reçoivent la même horloge : elles changent en même temps, pas l\'une après l\'autre.' }];
-  for (let i = 1; i <= 6; i++) steps.push({ title: `Front n°${i}`, desc: `<b>Quoi ?</b> Appliquer un front actif. <b>Comment ?</b> Chaque bascule prend la valeur de son entrée D (calculée avec l\'état d\'avant). <b>Pourquoi ?</b> ${why}`, resultNote: `${seq[i - 1].join('')} (${bval(seq[i - 1])}) → ${seq[i].join('')} (${bval(seq[i])})` });
+  const steps = [{ title: 'Identifier le registre', desc: `<b>Quoi ?</b> Type d\'entrées/sorties et fonction. <b>Comment ?</b> Suivre les fils : un seul fil d\'entrée = entrée série ; toutes les sorties lisibles = sorties parallèles. Ici : ${eqs}. <b>Pourquoi ?</b> L\'équation de chaque D donne directement l\'état suivant.`, resultNote: `${rd} = ${shWord(cur).join('')} = ${shVal(cur)} (${J ? 'Q0 = poids faible' : shLab(0) + ' = poids fort'})`, trap: 'Toutes les bascules reçoivent la même horloge : elles changent en même temps, pas l\'une après l\'autre.' }];
+  for (let i = 1; i <= 6; i++) steps.push({ title: `Front n°${i}`, desc: `<b>Quoi ?</b> Appliquer un front actif. <b>Comment ?</b> Chaque bascule prend la valeur de son entrée D (calculée avec l\'état d\'avant). <b>Pourquoi ?</b> ${why}`, resultNote: `${shWord(seq[i - 1]).join('')} (${shVal(seq[i - 1])}) → ${shWord(seq[i]).join('')} (${shVal(seq[i])})` });
   renderStepsList(steps);
   // Dessin de la chaîne
   const bw = n > 4 ? 62 : 86, gap = n > 4 ? 16 : 26, x0 = 50, svgW = x0 + n * (bw + gap) + 40;
@@ -2024,8 +2140,8 @@ renderShift = function () {
     g += `<rect x="${x}" y="40" width="${bw}" height="70" rx="8" fill="${v ? '#064e3b' : '#1e293b'}" stroke="${ch ? '#fbbf24' : '#6366f1'}" stroke-width="${ch ? 3 : 2}"/>`;
     g += `<text x="${x + 6}" y="58" fill="#94a3b8" font-size="11" font-family="monospace">D</text><text x="${x + bw - 6}" y="58" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="end">Q</text>`;
     g += `<text x="${x + bw / 2}" y="92" fill="${v ? '#6ee7b7' : '#94a3b8'}" font-size="24" font-family="monospace" font-weight="bold" text-anchor="middle">${v}</text>`;
-    g += `<text x="${x + bw / 2}" y="128" fill="#cbd5e1" font-size="12" font-family="monospace" text-anchor="middle">Q${i}</text>`;
-    g += `<text x="${x + bw / 2}" y="142" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="middle">poids ${2 ** (n - 1 - i)}</text>`;
+    g += `<text x="${x + bw / 2}" y="128" fill="#cbd5e1" font-size="12" font-family="monospace" text-anchor="middle">${shLab(i)}</text>`;
+    g += `<text x="${x + bw / 2}" y="142" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="middle">poids ${2 ** (J ? i : n - 1 - i)}</text>`;
     g += `<polygon points="${x},98 ${x + 8},104 ${x},110" fill="none" stroke="#38bdf8" stroke-width="1.5"/>`;
     if (s.mode === 'R' || s.mode === 'O' || s.mode === 'J') { if (i < n - 1) g += `<line x1="${x + bw}" y1="54" x2="${x + bw + gap}" y2="54" stroke="#a5b4fc" stroke-width="2" marker-end="url(#ar)"/>`; }
     if (s.mode === 'L' && i > 0) g += `<line x1="${x}" y1="66" x2="${x - gap}" y2="66" stroke="#a5b4fc" stroke-width="2" marker-end="url(#ar)"/>`;
@@ -2038,13 +2154,16 @@ renderShift = function () {
   g += `<line x1="${x0 - 30}" y1="150" x2="${xl}" y2="150" stroke="#38bdf8" stroke-width="2"/><text x="${x0 - 30}" y="168" fill="#38bdf8" font-size="12" font-family="monospace">H (commune)</text>`;
   for (let i = 0; i < n; i++) { const x = x0 + i * (bw + gap); g += `<line x1="${x - 6}" y1="150" x2="${x - 6}" y2="104" stroke="#38bdf8" stroke-width="1.5"/><line x1="${x - 6}" y1="104" x2="${x}" y2="104" stroke="#38bdf8" stroke-width="1.5"/>`; }
   g += `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#a5b4fc"/></marker></defs></svg>`;
-  const hist = tbl(['front', `Q0 … Q${n - 1}`, 'décimal (Q0 = poids fort)'], seq.slice(0, st + 1).map((b, i) => `<tr class="${i === st ? 'bg-indigo-500/20' : ''}">${cell(i)}${cell(b.join(''))}${cell(bval(b))}</tr>`));
+  const hist = tbl(['front', rd, 'décimal'], seq.slice(0, st + 1).map((b, i) => `<tr class="${i === st ? 'bg-indigo-500/20' : ''}">${cell(i)}${cell(shWord(b).join(''))}${cell(shVal(b))}</tr>`));
   wb(`<div class="overflow-x-auto">${g}</div><div class="mt-3">${hist}</div>`);
 };
 
 /* =====================================================================
    COMPTEUR ASYNCHRONE 2^n (TD3 ex. 3 et 4)
    ===================================================================== */
+// Noms des sorties : Q0, Q1… ; Q1, Q2… (TD3 ex. 3) ; QA, QB… (TD3 ex. 4)
+const asN = i => 'Q' + (X.as.nm === 'A' ? 'ABCD'[i] : i + +X.as.nm), asT = i => 'Q_{' + asN(i).slice(1) + '}';
+function asPreset(p) { Object.assign(X.as, { q1: { n: 2, type: 'D', edge: 'rising', link: 'Qb', nm: '1' }, q2: { n: 2, type: 'D', edge: 'rising', link: 'Q', nm: '1' }, jk: { n: 2, type: 'JK', edge: 'falling', link: 'Q', nm: 'A' } }[p]); reset0(); renderAll(); }
 function asSet(k, v) { X.as[k] = k === 'n' ? +v : v; reset0(); renderAll(); }
 function asSim() {
   const { n, edge, link } = X.as, per = (1 << n) + 1, T = 2 * per + 1;
@@ -2065,17 +2184,18 @@ function asSim() {
 }
 function renderAs() {
   const { n, type, edge, link } = X.as, up = (edge === 'rising') === (link === 'Qb'), sim = asSim(), st = state.currentStep;
-  hd('TD3 • Exercices 3 et 4', `Compteur asynchrone ${n} bits (${type === 'D' ? 'bascules D, D = Q̄' : 'bascules JK, J = K = 1'})`, 'Chronogramme et valeurs');
+  hd(X.as.nm === 'A' ? 'TD3 • Exercice 4, question 2' : X.as.nm === '1' ? `TD3 • Exercice 3, question ${link === 'Q' ? 2 : 1}` : 'TD3 • Exercices 3 et 4', `Compteur asynchrone ${n} bits (${type === 'D' ? 'bascules D, D = Q̄' : 'bascules JK, J = K = 1'})`, 'Chronogramme et valeurs');
   const o = (k, v, l, on) => `<button onclick="asSet('${k}','${v}')" class="px-3 py-1.5 rounded-lg border text-xs ${on ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">${l}</button>`;
   document.getElementById('zone-config').innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-400">Bascules :</span>${[2, 3, 4].map(v => o('n', v, v, n === v)).join('')}${o('type', 'D', 'D avec D = Q̄', type === 'D')}${o('type', 'JK', 'JK avec J = K = 1', type === 'JK')}
    <span class="text-xs text-slate-400 ml-2">Front :</span>${o('edge', 'rising', 'montant ↑', edge === 'rising')}${o('edge', 'falling', 'descendant ↓', edge === 'falling')}
-   <span class="text-xs text-slate-400 ml-2">Horloge de la bascule suivante prise sur :</span>${o('link', 'Q', 'Q', link === 'Q')}${o('link', 'Qb', 'Q̄', link === 'Qb')}</div>`;
+   <span class="text-xs text-slate-400 ml-2">Horloge de la bascule suivante prise sur :</span>${o('link', 'Q', 'Q', link === 'Q')}${o('link', 'Qb', 'Q̄', link === 'Qb')}
+   <div class="flex flex-wrap gap-2 w-full">${[['q1', 'TD3 ex. 3 q. 1'], ['q2', 'TD3 ex. 3 q. 2'], ['jk', 'TD3 ex. 4 q. 2']].map(([k, l]) => `<button onclick="asPreset('${k}')" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 text-xs">${l}</button>`).join('')}</div></div>`;
   renderStepsList([
     { title: 'Chaque bascule divise par 2', desc: `<b>Quoi ?</b> Vérifier le montage de chaque bascule. <b>Comment ?</b> ${type === 'D' ? 'D relié à Q̄ : à chaque front, Q prend Q̄, donc s\'inverse.' : 'J = K = 1 : à chaque front, la bascule bascule.'} <b>Pourquoi ?</b> Une bascule qui s\'inverse à chaque front divise la fréquence par 2.` },
-    { title: 'Repérer les horloges', desc: `<b>Quoi ?</b> Qui commande qui ? <b>Comment ?</b> Seule Q0 reçoit H. Chaque bascule suivante reçoit ${link === 'Q' ? 'la sortie Q' : 'la sortie Q̄'} de la précédente. Front actif : ${edge === 'rising' ? 'montant' : 'descendant'}. <b>Pourquoi ?</b> Les bascules ne changent pas en même temps : le compteur est asynchrone.`, trap: 'Ne pas tracer toutes les sorties sur les fronts de H : seule Q0 réagit à H.' },
-    { title: 'Tracer Q0', desc: `<b>Quoi ?</b> Première sortie. <b>Comment ?</b> Elle s\'inverse à chaque front ${edge === 'rising' ? 'montant' : 'descendant'} de H. <b>Pourquoi ?</b> Sa période vaut deux périodes de H.` },
-    { title: 'Tracer les sorties suivantes', desc: `<b>Quoi ?</b> Q1${n > 2 ? ', Q2' : ''}${n > 3 ? ', Q3' : ''}. <b>Comment ?</b> Q<sub>i</sub> s\'inverse quand ${link === 'Q' ? 'Q' : 'Q̄'}<sub>i−1</sub> fait un front ${edge === 'rising' ? 'montant' : 'descendant'}, c\'est-à-dire quand Q<sub>i−1</sub> passe de ${(edge === 'rising') === (link === 'Q') ? '0 à 1' : '1 à 0'}. <b>Pourquoi ?</b> C\'est l\'horloge de cette bascule.` },
-    { title: 'Lire les valeurs', desc: '<b>Quoi ?</b> Après chaque front de H, écrire Q' + (n - 1) + '…Q0 (poids fort à gauche) et sa valeur décimale. <b>Comment ?</b> Lire verticalement le chronogramme. <b>Pourquoi ?</b> La suite des nombres révèle la fonction.', resultNote: sim.vals.slice(0, (1 << n) + 1).map(v => v.v).join(' → ') },
+    { title: 'Repérer les horloges', desc: `<b>Quoi ?</b> Qui commande qui ? <b>Comment ?</b> Seule ${asN(0)} reçoit H. Chaque bascule suivante reçoit ${link === 'Q' ? 'la sortie Q' : 'la sortie Q̄'} de la précédente. Front actif : ${edge === 'rising' ? 'montant' : 'descendant'}. <b>Pourquoi ?</b> Les bascules ne changent pas en même temps : le compteur est asynchrone.`, trap: `Ne pas tracer toutes les sorties sur les fronts de H : seule ${asN(0)} réagit à H.` },
+    { title: 'Tracer ' + asN(0), desc: `<b>Quoi ?</b> Première sortie. <b>Comment ?</b> Elle s\'inverse à chaque front ${edge === 'rising' ? 'montant' : 'descendant'} de H. <b>Pourquoi ?</b> Sa période vaut deux périodes de H.` },
+    { title: 'Tracer les sorties suivantes', desc: `<b>Quoi ?</b> ${[1, 2, 3].slice(0, n - 1).map(asN).join(', ')}. <b>Comment ?</b> Q<sub>i</sub> s\'inverse quand ${link === 'Q' ? 'Q' : 'Q̄'}<sub>i−1</sub> fait un front ${edge === 'rising' ? 'montant' : 'descendant'}, c\'est-à-dire quand Q<sub>i−1</sub> passe de ${(edge === 'rising') === (link === 'Q') ? '0 à 1' : '1 à 0'}. <b>Pourquoi ?</b> C\'est l\'horloge de cette bascule.` },
+    { title: 'Lire les valeurs', desc: '<b>Quoi ?</b> Après chaque front de H, écrire ' + [...Array(n).keys()].reverse().map(asN).join('') + ' (poids fort à gauche) et sa valeur décimale. <b>Comment ?</b> Lire verticalement le chronogramme. <b>Pourquoi ?</b> La suite des nombres révèle la fonction.', resultNote: sim.vals.slice(0, (1 << n) + 1).map(v => v.v).join(' → ') },
     { title: 'Conclure', desc: `<b>Quoi ?</b> Nommer le montage. <b>Comment ?</b> Règle : front montant + horloge sur Q̄, ou front descendant + horloge sur Q → compteur ; les deux autres cas → décompteur. <b>Pourquoi ?</b> En comptant, le bit suivant doit changer quand le précédent passe de 1 à 0 (retenue).`, resultNote: `${up ? 'Compteur' : 'Décompteur'} modulo ${1 << n} (${n} bascules). Pour modulo 8 : 3 bascules ; modulo 16 : 4 bascules.` }]);
   // Dessin
   const Wh = 22, left = 60, rowH = 42, rows = 1 + n, svgW = left + sim.T * Wh + 20, svgH = 20 + rows * rowH + 50;
@@ -2087,7 +2207,7 @@ function renderAs() {
   for (let i = 0; i < n; i++) {
     const y = 16 + (i + 1) * rowH, v = sim.Q.map(q => q[i]);
     const show = (i === 0 && st >= 2 && !(st === 2 && hide)) || (i > 0 && st >= 3 && !(st === 3 && hide));
-    g += `<text x="8" y="${y + 14}" fill="#10b981" font-size="13" font-family="monospace" font-weight="bold">Q${i}</text>`;
+    g += `<text x="8" y="${y + 14}" fill="#10b981" font-size="13" font-family="monospace" font-weight="bold">${asN(i)}</text>`;
     if (show) g += `<path d="${path(v, y)}" fill="none" stroke="#10b981" stroke-width="2.5"/>`;
   }
   if (st >= 4 && !(st === 4 && hide)) sim.vals.forEach(v => { const x = left + v.t * Wh + (v.t ? 4 : 2); g += `<text x="${x}" y="${svgH - 14}" fill="#fbbf24" font-size="12" font-family="monospace" font-weight="bold">${v.v}</text>`; });
@@ -2096,9 +2216,9 @@ function renderAs() {
   let b = `<svg viewBox="0 0 ${80 + n * 120} 120" class="w-full max-w-xl mx-auto h-auto">`;
   for (let i = 0; i < n; i++) {
     const x = 50 + i * 120;
-    b += `<rect x="${x}" y="25" width="70" height="60" rx="6" fill="#1e293b" stroke="#6366f1" stroke-width="2"/><text x="${x + 35}" y="50" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="monospace">${type === 'D' ? 'D=Q̄' : 'J=K=1'}</text><text x="${x + 35}" y="72" fill="#10b981" font-size="13" text-anchor="middle" font-family="monospace" font-weight="bold">Q${i}</text>`;
+    b += `<rect x="${x}" y="25" width="70" height="60" rx="6" fill="#1e293b" stroke="#6366f1" stroke-width="2"/><text x="${x + 35}" y="50" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="monospace">${type === 'D' ? 'D=Q̄' : 'J=K=1'}</text><text x="${x + 35}" y="72" fill="#10b981" font-size="13" text-anchor="middle" font-family="monospace" font-weight="bold">${asN(i)}</text>`;
     b += `<polygon points="${x},62 ${x + 8},68 ${x},74" fill="none" stroke="#38bdf8"/>${edge === 'falling' ? `<circle cx="${x - 4}" cy="68" r="4" fill="#0f172a" stroke="#38bdf8"/>` : ''}`;
-    b += i === 0 ? `<line x1="10" y1="68" x2="${x - (edge === 'falling' ? 8 : 0)}" y2="68" stroke="#38bdf8" stroke-width="2"/><text x="10" y="60" fill="#38bdf8" font-size="12" font-family="monospace">H</text>` : `<polyline points="${x - 50},45 ${x - 25},45 ${x - 25},68 ${x - (edge === 'falling' ? 8 : 0)},68" fill="none" stroke="#f472b6" stroke-width="2"/><text x="${x - 48}" y="40" fill="#f472b6" font-size="11" font-family="monospace">${link === 'Q' ? 'Q' : 'Q̄'}${i - 1}</text>`;
+    b += i === 0 ? `<line x1="10" y1="68" x2="${x - (edge === 'falling' ? 8 : 0)}" y2="68" stroke="#38bdf8" stroke-width="2"/><text x="10" y="60" fill="#38bdf8" font-size="12" font-family="monospace">H</text>` : `<polyline points="${x - 50},45 ${x - 25},45 ${x - 25},68 ${x - (edge === 'falling' ? 8 : 0)},68" fill="none" stroke="#f472b6" stroke-width="2"/><text x="${x - 48}" y="40" fill="#f472b6" font-size="11" font-family="monospace">${link === 'Q' ? 'Q' : 'Q̄'}${asN(i - 1).slice(1)}</text>`;
   }
   b += '</svg>';
   wb(`${b}<div class="overflow-x-auto mt-2 rounded-xl bg-slate-950/90 border border-slate-800 p-2">${g}</div>${st >= 5 ? note((up ? 'Compteur' : 'Décompteur') + ' modulo ' + (1 << n), 'text-emerald-300 text-base') : ''}`);
@@ -2107,6 +2227,67 @@ function renderAs() {
 /* =====================================================================
    SÉQUENCEUR DE MEALY : ajout des équations et du logigramme
    ===================================================================== */
+/* Logigramme tracé à partir des équations simplifiées. fs : [{ n, r }] avec n = 'D1', 'D0', 'S' */
+function logiSvg(fs, nf, names) {
+  const nv = nf + 1, lits = p => { const L = []; for (let i = 0; i < nv; i++) { const b = 1 << (nv - 1 - i); if (p.m & b) L.push(names[i] + (p.v & b ? '' : "'")); } return L; };
+  const F = fs.map(f => ({ n: f.n, k: f.r.zero ? '0' : f.r.one ? '1' : null, T: f.r.zero || f.r.one ? [] : f.r.terms.map(lits) }));
+  const used = new Set(F.flatMap(f => f.T.flat()));
+  // rails des littéraux, de gauche à droite : Q̄0, Q0, Q̄1, Q1, E, Ē (ordre qui évite tout croisement des retours)
+  const rails = []; for (let b = 0; b < nf; b++) rails.push(`Q${b}'`, `Q${b}`);
+  const rq = rails.filter(l => used.has(l)), X0 = 34, dx = 30, rx = {}, C = ['#f472b6', '#fbbf24', '#c084fc', '#34d399'], rc = { E: '#38bdf8', "E'": '#fb7185' };
+  rails.forEach((l, i) => rc[l] = C[i]);
+  rq.forEach((l, i) => rx[l] = X0 + i * dx);
+  const xE = X0 + rq.length * dx + 6; rx.E = xE; if (used.has("E'")) rx["E'"] = xE + 62;
+  const lane = {}; rq.forEach((l, i) => lane[l] = 14 + i * 11);
+  const yE = 14 + rq.length * 11 + 26, top = yE + 40, gx = (rx["E'"] || xE) + 40, ox = gx + 100, fx = ox + 110, show = l => l.endsWith("'") ? l[0] + BAR + l.slice(1, -1) : l;
+  const ln = (p, c, w = 2) => `<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}"/>`, dot = (x, y, c) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`;
+  const tx = (x, y, t, c = '#e2e8f0', a = 'middle', z = 13) => `<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-family="monospace" font-weight="bold" text-anchor="${a}">${t}</text>`;
+  const W = '#94a3b8'; let g = '', y = top, bot = {}, ffs = [];
+  const tap = (l, yy, xx) => { bot[l] = Math.max(bot[l] || 0, yy); return ln(`${rx[l]},${yy} ${xx},${yy}`, rc[l], 1.6) + dot(rx[l], yy, rc[l]); };
+  F.forEach(f => {
+    const h = f.T.map(t => Math.max(34, t.length * 13 + 8)), H = Math.max(f.n === 'S' ? 40 : 104, h.reduce((a, b) => a + b + 12, 0)), mid = y + H / 2;
+    let ty = mid - h.reduce((a, b) => a + b + 12, -12) / 2; const m = f.T.length, oh = Math.max(34, m * 13 + 8), outs = [];
+    f.T.forEach((t, i) => {
+      const c = ty + h[i] / 2, oy = m > 1 ? mid + (i - (m - 1) / 2) * 13 : mid, dest = m > 1 ? ox + 7 : fx;
+      if (t.length === 1) { outs.push({ c, oy, dest, l: t[0] }); }
+      else {
+        t.forEach((l, j) => g += tap(l, c + (j - (t.length - 1) / 2) * 13, gx));
+        g += `<path d="M${gx},${c - h[i] / 2} h18 a${h[i] / 2},${h[i] / 2} 0 0 1 0,${h[i]} h-18 Z" fill="#1e293b" stroke="#a5b4fc" stroke-width="2"/>` + tx(gx + 17, c + 4, '&amp;', '#a5b4fc');
+        outs.push({ c, oy, dest, x: gx + 18 + h[i] / 2 });
+      }
+      ty += h[i] + 12;
+    });
+    outs.forEach((o, i) => { // coude propre à chaque fil : les fils d'une même porte OU ne se coupent pas
+      const up = o.c < o.oy, n = outs.length, kx = ox - 12 - (up ? i : n - 1 - i) * 7;
+      if (o.l) { g += tap(o.l, o.c, o.c === o.oy ? o.dest : kx); if (o.c !== o.oy) g += ln(`${kx},${o.c} ${kx},${o.oy} ${o.dest},${o.oy}`, rc[o.l], 1.6); }
+      else g += ln(o.c === o.oy ? `${o.x},${o.c} ${o.dest},${o.oy}` : `${o.x},${o.c} ${kx},${o.c} ${kx},${o.oy} ${o.dest},${o.oy}`, W);
+    });
+    if (m > 1) g += `<path d="M${ox},${mid - oh / 2} Q${ox + 32},${mid - oh / 2} ${ox + 50},${mid} Q${ox + 32},${mid + oh / 2} ${ox},${mid + oh / 2} Q${ox + 14},${mid} ${ox},${mid - oh / 2} Z" fill="#1e293b" stroke="#34d399" stroke-width="2"/>` + tx(ox + 25, mid + 4, '≥1', '#34d399', 'middle', 11) + ln(`${ox + 50},${mid} ${fx},${mid}`, W);
+    if (f.k !== null) g += tx(fx - 34, mid + 4, f.k) + ln(`${fx - 24},${mid} ${fx},${mid}`, W);
+    if (f.n === 'S') g += ln(`${fx},${mid} ${fx + 70},${mid}`, '#10b981', 2.5) + tx(fx + 80, mid + 5, 'S', '#10b981', 'start', 16);
+    else { g += tx(fx - 22, mid - 7, f.n, '#cbd5e1', 'middle', 12); ffs.push({ b: f.n.slice(1), y: mid - 18 }); }
+    y += H + 16;
+  });
+  // bascules D, retours et horloge commune
+  const yH = y + 4, hx = fx - 14, fw = 64, order = rails.slice().reverse().filter(l => used.has(l));
+  ffs.forEach((f, i) => {
+    g += `<rect x="${fx}" y="${f.y}" width="${fw}" height="72" rx="5" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>` + tx(fx + 9, f.y + 22, 'D', '#e2e8f0', 'middle', 12) + tx(fx + fw - 11, f.y + 22, 'Q', '#e2e8f0', 'middle', 12) + tx(fx + fw - 11, f.y + 58, 'Q' + BAR, '#e2e8f0', 'middle', 12);
+    g += `<path d="M${fx},${f.y + 47} l9,7 l-9,7" fill="none" stroke="#38bdf8" stroke-width="2"/>` + ln(`${hx},${f.y + 54} ${fx},${f.y + 54}`, '#38bdf8') + (i ? dot(hx, f.y + 54, '#38bdf8') : '');
+    [[`Q${f.b}`, 18], [`Q${f.b}'`, 54]].forEach(([l, o]) => {
+      const yy = f.y + o, c = used.has(l) ? rc[l] : '#475569';
+      if (used.has(l)) { const vx = fx + fw + 46 + order.indexOf(l) * 12; g += ln(`${fx + fw},${yy} ${vx},${yy} ${vx},${lane[l]} ${rx[l]},${lane[l]} ${rx[l]},${bot[l]}`, c); }
+      else g += ln(`${fx + fw},${yy} ${fx + fw + 14},${yy}`, c);
+      g += tx(fx + fw + 22, yy - 5, show(l), c, 'middle', 12);
+    });
+  });
+  if (ffs.length) g += ln(`${hx},${ffs[0].y + 54} ${hx},${yH} ${hx - 60},${yH}`, '#38bdf8') + tx(hx - 68, yH + 5, 'H', '#38bdf8', 'end', 14);
+  // entrée E et son inverseur
+  const n = rx["E'"], yi = yE + 12;
+  g += tx(xE, yE - 8, 'E', rc.E, 'middle', 15) + ln(`${xE},${yE - 2} ${xE},${Math.max(bot.E || 0, n ? yi : 0)}`, rc.E);
+  if (n) g += dot(xE, yi, rc.E) + ln(`${xE},${yi} ${xE + 18},${yi}`, rc.E) + `<path d="M${xE + 18},${yi - 9} L${xE + 34},${yi} L${xE + 18},${yi + 9} Z" fill="#1e293b" stroke="${rc["E'"]}" stroke-width="2"/><circle cx="${xE + 38}" cy="${yi}" r="3.5" fill="#1e293b" stroke="${rc["E'"]}" stroke-width="2"/>` + ln(`${xE + 42},${yi} ${n},${yi} ${n},${bot["E'"]}`, rc["E'"]) + tx(n + 12, yi - 2, 'E' + BAR, rc["E'"], 'middle', 13);
+  rq.forEach(l => g += tx(rx[l] + 3, top - 12, show(l), rc[l], 'start', 11));
+  return `<svg viewBox="0 0 ${fx + fw + 46 + 60} ${yH + 16}" class="w-full min-w-[560px] h-auto" id="logi">${g}</svg>`;
+}
 const _rmOld = renderMealySolver;
 renderMealySolver = function () {
   const real = state.currentStep, rev = state.revealedStep;
@@ -2117,7 +2298,7 @@ renderMealySolver = function () {
   renderStepsList = keep; state.currentStep = real; state.revealedStep = rev;
   const { sequence, overlap } = state.mealy, auto = buildMealyAutomaton(sequence, overlap), ns = auto.states.length, nf = Math.max(1, Math.ceil(Math.log2(ns)));
   const names = [...Array(nf).keys()].map(i => 'Q' + (nf - 1 - i)).concat(['E']), nv = nf + 1;
-  const eqs = [];
+  const eqs = [], fs = [];
   for (let b = nf - 1; b >= 0; b--) {
     const ones = [], dc = [];
     for (let code = 0; code < (1 << nf); code++) for (let e = 0; e < 2; e++) {
@@ -2126,11 +2307,14 @@ renderMealySolver = function () {
       const nx = e ? auto.table[code].next1 : auto.table[code].next0;
       if ((nx >> b) & 1) ones.push(idx);
     }
-    eqs.push(`$D_${b} = ${sopTex(qm(nv, ones, dc), nv, names)}$`);
+    fs.push({ n: 'D' + b, r: qm(nv, ones, dc) });
+    eqs.push(`$D_${b} = ${sopTex(fs[fs.length - 1].r, nv, names)}$`);
   }
   const so = [], sdc = [];
   for (let code = 0; code < (1 << nf); code++) for (let e = 0; e < 2; e++) { const idx = (code << 1) | e; if (code >= ns) sdc.push(idx); else if (e ? auto.table[code].out1 : auto.table[code].out0) so.push(idx); }
-  const sEq = `$S = ${sopTex(qm(nv, so, sdc), nv, names)}$`;
+  fs.push({ n: 'S', r: qm(nv, so, sdc) });
+  const sEq = `$S = ${sopTex(fs[fs.length - 1].r, nv, names)}$`;
+  X.mealyFs = fs;
   if (cap[0]) cap[0].desc += overlap ? '' : ' <i>Sans chevauchement (cas du TD3 ex. 5) : après la détection on repart de A.</i>';
   if (cap[2]) cap[2].desc += ' <i>Construire les états comme « ce qui a déjà été reconnu » donne en général directement le nombre minimal d\'états ; la minimisation sert surtout quand on part d\'un graphe plus grand.</i>';
   cap.push({ title: 'Équations des bascules D et de la sortie', desc: '<b>Quoi ?</b> Un tableau de Karnaugh par D<sub>i</sub> et pour S. <b>Comment ?</b> Variables : ' + names.join(', ') + ' ; D<sub>i</sub> = bit i de l\'état suivant ; les codes non utilisés sont indifférents. <b>Pourquoi ?</b> Avec une bascule D, l\'entrée est directement l\'état suivant.', resultNote: eqs.join(' · ') + ' · ' + sEq, trap: 'S dépend de E (machine de Mealy) : ne pas l\'oublier dans le tableau de S.' });
@@ -2138,7 +2322,7 @@ renderMealySolver = function () {
   renderStepsList(cap);
   if (real >= 4 && !(state.testMode && state.revealedStep !== real)) {
     const wbEl = document.getElementById('whiteboard-content');
-    wbEl.insertAdjacentHTML('beforeend', `<div class="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-950/10 p-3 text-center font-mono text-sm text-emerald-300">${eqs.join('<br>')}<br>${sEq}${real >= 5 ? `<div class="mt-3 text-xs text-slate-300 font-sans">Entrées : E et ${names.slice(0, nf).join(', ')} · ${nf} bascule(s) D · horloge commune · S calculée à partir des Q et de E</div>` : ''}</div>`);
+    wbEl.insertAdjacentHTML('beforeend', `<div class="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-950/10 p-3 text-center font-mono text-sm text-emerald-300">${eqs.join('<br>')}<br>${sEq}${real >= 5 ? `<div class="mt-3 text-xs text-slate-300 font-sans">Entrées : E et ${names.slice(0, nf).join(', ')} · ${nf} bascule(s) D · horloge commune · S calculée à partir des Q et de E</div>` : ''}</div>${real >= 5 ? `<div class="mt-3 overflow-x-auto rounded-xl bg-slate-950/90 border border-slate-800 p-3"><div class="text-xs font-bold text-slate-300 mb-2">Logigramme</div>${logiSvg(fs, nf, names)}<p class="mt-2 text-center text-xs text-slate-400">&amp; = porte ET · ≥1 = porte OU · point = connexion ; deux fils qui se croisent sans point ne sont pas reliés.</p></div>` : ''}`);
   }
 };
 
@@ -2329,7 +2513,7 @@ STEPX.trc = {
 
 /* ---------- Bascules vues de l'intérieur ---------- */
 STEPX.rsint = {
-  goal: T`TD3, exercices 1 et 2. Comprendre pourquoi deux portes rebouclées gardent un bit en mémoire, puis comment on passe de la bascule RS à la bascule D.`,
+  goal: T`Rappel de cours, utile pour tout le TD3 (aucune question du TD ne porte dessus). Comprendre pourquoi deux portes rebouclées gardent un bit en mémoire, puis comment on passe de la bascule RS à la bascule D.`,
   steps: () => {
     const m = X.rs.mode;
     const Q = {
@@ -2364,9 +2548,9 @@ STEPX.rsint = {
 
 /* ---------- Chronogramme ---------- */
 STEPX.chrono = {
-  goal: T`TD3, exercice 1. On donne l'horloge, les entrées et les signaux de forçage : il faut tracer la sortie $Q$ (puis $\overline{Q}$) d'une bascule.`,
+  goal: T`Entraînement pour le TD3, exercice 1, et exemples pour l'exercice 2, questions 1 et 2 (le tracé exact de l'énoncé est dans l'onglet « Chronogramme du TD3 ex. 1 »). On choisit l'horloge, les entrées et les signaux de forçage : il faut tracer la sortie $Q$ (puis $\overline{Q}$) d'une bascule.`,
   steps: () => {
-    const c = state.chrono, P = c.periods, latch = c.ffType === 'DL', rising = c.edge === 'rising';
+    const F = chF(), c = state.chrono, P = c.periods, latch = c.ffType === 'DL', rising = c.edge === 'rising';
     const rule = { D: T`$Q_{t+1}=D$`, DL: T`$Q=D$ tant que $H=1$`, JK: T`$Q_{t+1}=J\,\overline{Q_t}+\overline{K}\,Q_t$`, T: T`$Q_{t+1}=T\oplus Q_t$` }[c.ffType];
     const out = [
       { q: latch ? T`Pendant quels intervalles la bascule écoute-t-elle $D$ ?` : T`À quels instants la sortie a-t-elle le droit de changer ?`,
@@ -2374,8 +2558,8 @@ STEPX.chrono = {
         focus: latch ? T`Les niveaux hauts de $H$.` : (rising ? T`Les passages de $H$ de 0 à 1 (symbole $\triangleright$).` : T`Les passages de $H$ de 1 à 0 (symbole $\circ\!\triangleright$).`),
         how: latch ? T`Griser chaque intervalle où $H=1$.` : T`Tracer un trait vertical pointillé sur chaque front actif et le numéroter.` },
       { q: T`Y a-t-il des moments où la sortie est imposée sans l'horloge ?`,
-        why: T`CLEAR et PRESET sont asynchrones et prioritaires : ils l'emportent sur tout le reste.`,
-        focus: T`Les zones où $\overline{CLEAR}=0$ (force $Q=0$) ou $\overline{PRESET}=0$ (force $Q=1$).`,
+        why: T`Set (ou Preset) et Clear sont asynchrones et prioritaires : ils l'emportent sur tout le reste.`,
+        focus: T`Les zones où $${F.tC}=${F.a}$ (force $Q=0$) ou $${F.tP}=${F.a}$ (force $Q=1$).`,
         how: T`Dans ces zones, tracer directement $Q$ à la valeur forcée, dès le début de la zone.` }];
     for (let p = 0; p < P; p++) out.push({
       title: latch ? `Période T${p + 1}` : `Front n°${p + 1}`,
@@ -2383,14 +2567,29 @@ STEPX.chrono = {
       why: T`On construit $Q$ morceau par morceau, en appliquant une seule règle à la fois.`,
       focus: latch ? T`La valeur de $D$ pendant le niveau haut.` : T`La valeur des entrées juste AVANT le front, et la valeur actuelle de $Q$ (pour JK et T).`,
       how: T`Règle : ${rule}. Ensuite, $Q$ reste plat jusqu'au front suivant.` });
-    out.push({ q: T`Le tracé est-il cohérent, et que vaut $\overline{Q}$ ?`, why: T`Une relecture attrape les erreurs les plus fréquentes.`, focus: T`$Q$ ne bouge qu'aux fronts (ou pendant les niveaux hauts pour un verrou) et dans les zones de forçage.`, how: T`$\overline{Q}$ est l'inverse exact de $Q$ à chaque instant (seule exception : la combinaison interdite $\overline{CLEAR}=\overline{PRESET}=0$, où $Q=\overline{Q}=1$).` });
+    out.push({ q: T`Le tracé est-il cohérent, et que vaut $\overline{Q}$ ?`, why: T`Une relecture attrape les erreurs les plus fréquentes.`, focus: T`$Q$ ne bouge qu'aux fronts (ou pendant les niveaux hauts pour un verrou) et dans les zones de forçage.`, how: T`$\overline{Q}$ est l'inverse exact de $Q$ à chaque instant (seule exception : la combinaison interdite $${F.tC}=${F.tP}=${F.a}$, où $Q=\overline{Q}=1$).` });
+    return out;
+  },
+};
+
+/* ---------- TD3 ex. 1 ---------- */
+STEPX.ex1 = {
+  goal: T`TD3, exercice 1. Tracer $Q_A$, $Q_B$, $Q_C$ et $Q_D$ à partir du chronogramme de l'énoncé. On traite une bascule à la fois.`,
+  steps: () => {
+    if (X.ex1.b === 'all') return [{ q: T`Pourquoi les quatre tracés sont-ils différents ?`, why: T`Comparer aide à retenir le rôle du front actif et du forçage.`, focus: T`$Q_A$ et $Q_C$ : même type JK, fronts opposés. $Q_B$ et $Q_D$ : même type D, fronts opposés.` }];
+    const jk = E1B[X.ex1.b].ty === 'JK', fo = E1B[X.ex1.b].force;
+    const out = [
+      { q: T`À quels instants cette bascule peut-elle changer ?`, why: T`Le symbole de l'entrée $H$ donne le front actif : c'est la première chose à lire.`, focus: T`Le triangle, avec ou sans petit cercle.` },
+      { q: T`La sortie est-elle forcée par moments ?`, why: T`Le forçage est asynchrone et prioritaire : il passe avant l'horloge.`, focus: fo ? T`Les intervalles où Clear $=1$ et celui où Set $=1$.` : T`Le symbole : il n'a pas d'entrée Set ni Clear.` }];
+    for (let i = 0; i < 8; i++) out.push({ q: T`Que devient $Q_${X.ex1.b}$ au front n°${i + 1} ?`, why: T`On construit la sortie front après front, sans en sauter.`, focus: jk ? T`$J$ et $K$ juste avant le front, et la valeur actuelle de $Q_${X.ex1.b}$. Rappel : $Q^+=J\,\overline{Q}+\overline{K}\,Q$.` : T`$D$ juste avant le front. Rappel : $Q^+=D$.` });
+    out.push({ q: T`Le tracé est-il cohérent ?`, why: T`Une relecture attrape les changements placés au mauvais endroit.`, focus: T`Chaque changement de $Q_${X.ex1.b}$ doit tomber sur un front actif${fo ? ' ou au début d\'un forçage' : ''}.` });
     return out;
   },
 };
 
 /* ---------- Transformer une bascule ---------- */
 STEPX.bas = {
-  goal: T`TD3, exercice 2. Fabriquer une bascule à partir d'une autre en ajoutant des portes devant ses entrées.`,
+  goal: T`TD3, exercice 2, question 3 (D à partir de JK) et exercice 4, question 1 (J = K donne T). Fabriquer une bascule à partir d'une autre en ajoutant des portes devant ses entrées.`,
   steps: [
     { q: T`Que doit faire la bascule que l'on veut obtenir ?`, why: T`Son équation caractéristique résume tout son comportement.`, focus: T`$D:\ Q^+=D$ ; $T:\ Q^+=T\oplus Q$ ; $JK:\ Q^+=J\overline{Q}+\overline{K}Q$.`, how: T`Écrire l'équation de la bascule voulue.` },
     { q: T`Que fait la bascule dont on dispose ?`, why: T`Il faudra faire coïncider les deux équations.`, focus: T`Même liste d'équations.`, how: T`Écrire l'équation de la bascule disponible.` },
@@ -2404,7 +2603,7 @@ STEPX.shift = {
   goal: T`TD3, exercice 2. On donne un registre (bascules D reliées en chaîne) et son contenu initial : il faut trouver son contenu après chaque front et dire ce qu'il fait.`,
   steps: () => {
     const m = X.sh.mode, n = X.sh.w;
-    const eq = { R: T`$D_0=E$ et $D_i=Q_{i-1}$`, L: T`$D_{n-1}=E$ et $D_i=Q_{i+1}$`, O: T`$D_0=Q_{n-1}$ et $D_i=Q_{i-1}$`, J: T`$D_0=\overline{Q_{n-1}}$ et $D_i=Q_{i-1}$`, P: T`$D_i=E_i$` }[m];
+    const eq = { R: T`$D_0=E$ et $D_i=Q_{i-1}$`, L: T`$D_{n-1}=E$ et $D_i=Q_{i+1}$`, O: T`$d_{n-1}=y_0$ et $d_i=y_{i+1}$ (le $1$ de $y_0$ revient en $y_{n-1}$ ; si tout est à 0, rien ne change jamais)`, J: T`$D_0=\overline{Q_{n-1}}$ et $D_i=Q_{i-1}$`, P: T`$D_i=E_i$` }[m];
     const eff = { R: T`la valeur est divisée par 2 (le bit de droite est perdu)`, L: T`la valeur est multipliée par 2 (tant qu'aucun 1 ne sort)`, O: T`le motif tourne sans rien perdre`, J: T`on parcourt un cycle de $2n$ états`, P: T`le mot présent sur les entrées est recopié en une fois` }[m];
     const out = [{ q: T`Quel type de registre est-ce, et que vaut l'entrée de chaque bascule ?`, why: T`Pour une bascule D, $Q^+=D$ : connaître chaque $D_i$ donne directement l'état suivant.`, focus: T`Où entrent les données (un fil = série, plusieurs = parallèle) et où on les lit.`, how: T`Lire le schéma : ${eq}.`, trap: T`Toutes les bascules ont la même horloge : elles changent toutes en même temps.` }];
     for (let i = 1; i <= 6; i++) out.push({ title: `Front n°${i}`, q: T`Que contient le registre après le front n°${i} ?`, why: T`Chaque front applique les équations une fois ; on voit apparaître l'effet du registre : ${eff}.`, focus: T`Calculer chaque $D_i$ avec le contenu d'AVANT le front.`, how: T`Écrire le nouveau mot, puis sa valeur décimale, et comparer avec la précédente.` });
@@ -2419,17 +2618,17 @@ STEPX.async = {
     const pass = (r === (link === 'Q')) ? T`de 0 à 1` : T`de 1 à 0`;
     return [
       { q: T`Que fait chaque bascule seule ?`, why: T`Une bascule qui s'inverse à chaque front divise la fréquence par 2 : c'est la brique du compteur.`, focus: type === 'D' ? T`$D$ relié à $\overline{Q}$ : $Q^+=\overline{Q}$.` : T`$J=K=1$ : basculement à chaque front.`, how: T`Conclure : chaque bascule est un diviseur par 2.` },
-      { q: T`Quelle horloge reçoit chaque bascule ?`, why: T`Dans un compteur asynchrone, les bascules ne changent pas en même temps : il faut savoir qui commande qui.`, focus: T`Seule $Q_0$ reçoit $H$ ; $Q_i$ reçoit ${link === 'Q' ? '$Q_{i-1}$' : '$\\overline{Q_{i-1}}$'} ; front ${r ? 'montant' : 'descendant'}.`, how: T`Noter, pour chaque bascule, la source de son horloge.`, trap: T`Tracer toutes les sorties sur les fronts de $H$ : seule $Q_0$ réagit à $H$.` },
-      { q: T`Comment tracer $Q_0$ ?`, why: T`C'est la seule sortie commandée par $H$ : elle sert de référence aux autres.`, focus: T`Les fronts ${r ? 'montants' : 'descendants'} de $H$.`, how: T`$Q_0$ s'inverse à chaque front actif : sa période vaut $2T_H$.` },
-      { q: T`Comment tracer les sorties suivantes ?`, why: T`Chaque bascule ne regarde que son propre signal d'horloge.`, focus: T`$Q_i$ s'inverse quand $Q_{i-1}$ passe ${pass}.`, how: T`Tracer $Q_1$ à partir de $Q_0$, puis $Q_2$ à partir de $Q_1$, et ainsi de suite.` },
-      { q: T`Quelles valeurs prend le compteur ?`, why: T`La suite des nombres révèle la fonction du montage.`, focus: T`Lire verticalement et écrire le mot poids fort à gauche : $Q_{${n - 1}}\dots Q_0$. Attention : sur le schéma c'est l'inverse, $Q_0$ (poids faible) est dessinée à gauche car elle reçoit $H$.`, how: T`Après chaque front de $H$, écrire le mot binaire et sa valeur décimale.` },
-      { q: T`Compteur ou décompteur ? De quel modulo ?`, why: T`C'est la conclusion attendue.`, focus: T`Le couple (front actif, sortie utilisée comme horloge).`, how: T`Front montant $+\ \overline{Q}$, ou front descendant $+\ Q$ $\Rightarrow$ compteur. Les deux autres cas $\Rightarrow$ décompteur. Avec $n$ bascules : modulo $2^n$.` },
+      { q: T`Quelle horloge reçoit chaque bascule ?`, why: T`Dans un compteur asynchrone, les bascules ne changent pas en même temps : il faut savoir qui commande qui.`, focus: T`Seule $${asT(0)}$ reçoit $H$ ; $Q_i$ reçoit ${link === 'Q' ? '$Q_{i-1}$' : '$\\overline{Q_{i-1}}$'} ; front ${r ? 'montant' : 'descendant'}.`, how: T`Noter, pour chaque bascule, la source de son horloge.`, trap: T`Tracer toutes les sorties sur les fronts de $H$ : seule $${asT(0)}$ réagit à $H$.` },
+      { q: T`Comment tracer $${asT(0)}$ ?`, why: T`C'est la seule sortie commandée par $H$ : elle sert de référence aux autres.`, focus: T`Les fronts ${r ? 'montants' : 'descendants'} de $H$.`, how: T`$${asT(0)}$ s'inverse à chaque front actif : sa période vaut $2T_H$.` },
+      { q: T`Comment tracer les sorties suivantes ?`, why: T`Chaque bascule ne regarde que son propre signal d'horloge.`, focus: T`$Q_i$ s'inverse quand $Q_{i-1}$ passe ${pass}.`, how: T`Tracer $${asT(1)}$ à partir de $${asT(0)}$${n > 2 ? ', puis $' + asT(2) + '$ à partir de $' + asT(1) + '$, et ainsi de suite' : ''}.` },
+      { q: T`Quelles valeurs prend le compteur ?`, why: T`La suite des nombres révèle la fonction du montage.`, focus: T`Lire verticalement et écrire le mot poids fort à gauche : $${[...Array(n).keys()].reverse().map(asT).join('')}$. Attention : sur le schéma c'est l'inverse, $${asT(0)}$ (poids faible) est dessinée à gauche car elle reçoit $H$.`, how: T`Après chaque front de $H$, écrire le mot binaire et sa valeur décimale.` },
+      { q: T`Compteur ou décompteur ? De quel modulo ?`, why: T`C'est la conclusion attendue.`, focus: T`Le couple (front actif, sortie utilisée comme horloge).`, how: T`Front montant $+\ \overline{Q}$, ou front descendant $+\ Q$ $\Rightarrow$ compteur. Les deux autres cas $\Rightarrow$ décompteur. Avec $n$ bascules : modulo $2^n$. Pour passer à modulo 8 ou 16, ajouter une ou deux bascules en bout de chaîne.` },
     ]; },
 };
 
 /* ---------- Compteur modulo N ---------- */
 STEPX.counter = {
-  goal: T`TD3, exercice 4. Transformer un compteur modulo $2^n$ en compteur modulo $N$ grâce à une remise à zéro.`,
+  goal: T`TD3, exercice 4, question 3 (NAND sur $Q_A$ et $Q_C$ : $N=101_2=5$). Transformer un compteur modulo $2^n$ en compteur modulo $N$ grâce à une remise à zéro.`,
   steps: [
     { q: T`Quel état faut-il détecter ?`, why: T`Le compteur doit revenir à 0 dès qu'il atteint $N$, donc on détecte $N$ (et non $N-1$).`, focus: T`L'écriture binaire de $N$ et ses bits à 1.`, how: T`Écrire $N$ en binaire ; il faut assez de bascules pour l'écrire : $2^n\ge N$.`, trap: T`Détecter $N-1$ : le compteur s'arrêterait un état trop tôt.` },
     { q: T`Quelle porte détecte l'état $N$ ?`, why: T`On veut un signal qui vaut 0 seulement quand toutes les sorties à 1 dans $N$ sont à 1.`, focus: T`Seules les sorties qui valent 1 dans $N$.`, how: T`Une porte NAND reçoit ces sorties.`, trap: T`Brancher aussi les sorties à 0 : la NAND ne détecterait plus rien.` },
@@ -2440,10 +2639,10 @@ STEPX.counter = {
 
 /* ---------- Analyse synchrone ---------- */
 STEPX.sy = {
-  goal: T`TD3, exercice 3. Toutes les bascules reçoivent la même horloge : il faut trouver la suite des états et nommer le montage.`,
+  goal: T`TD3, exercice 3, question 3. Toutes les bascules reçoivent la même horloge : il faut trouver la suite des états et nommer le montage.`,
   steps: [
     { q: T`Que vaut l'entrée $D$ de chaque bascule ?`, why: T`Avec des bascules D, l'état suivant est directement $Q^+=D$.`, focus: T`D'où part chaque fil : de $Q$ ou de $\overline{Q}$ ?`, how: T`Écrire $D_0,\ D_1,\ D_2$ en fonction des sorties.`, trap: T`Confondre $Q$ et $\overline{Q}$ à la sortie d'une bascule.` },
-    { q: T`D'où part-on ?`, why: T`Le forçage impose l'état initial.`, focus: T`Les entrées CLEAR et PRESET utilisées.`, how: T`Écrire l'état $Q_2Q_1Q_0$ après la remise à zéro.` },
+    { q: T`D'où part-on ?`, why: T`Le forçage impose l'état initial.`, focus: T`Les entrées CLEAR et PRESET utilisées.`, how: T`Écrire l'état $Q_2Q_1Q_0$ après la remise à zéro. Dans le TD, $S_0,S_1,S_2$ sont à la masse (0), donc inactives : le forçage agit à 1, et $RAZ=1$ donne $000$.`, trap: T`Sur le chronogramme du TD, $RAZ$ vaut encore 1 au premier front montant de $H$ : ce front est ignoré. Le premier changement a lieu au deuxième front.` },
     { q: T`Quel est l'état suivant à chaque front ?`, why: T`Toutes les bascules changent ensemble : on calcule tous les $D_i$ avec l'état présent, puis on les recopie.`, focus: T`Une ligne par front : état présent $\to$ $D_i$ $\to$ état suivant.`, how: T`Remplir le tableau ligne par ligne.` },
     { q: T`Le montage boucle-t-il, et sur combien d'états ?`, why: T`Le nombre d'états du cycle donne le modulo.`, focus: T`Le premier état qui réapparaît.`, how: T`S'arrêter quand on retrouve un état déjà vu, compter les états du cycle, et nommer le montage (compteur, anneau, Johnson).` },
   ],
